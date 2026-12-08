@@ -24,10 +24,10 @@ final class CameraViewModel: ObservableObject {
 
     init(
         cameraService: CameraService = CameraService(),
-        permissions: PermissionsManager = PermissionsManager()
+        permissions: PermissionsManager? = nil
     ) {
         self.cameraService = cameraService
-        self.permissions = permissions
+        self.permissions = permissions ?? PermissionsManager()
         bindServices()
     }
 
