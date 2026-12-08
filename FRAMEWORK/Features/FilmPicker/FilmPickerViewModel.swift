@@ -17,9 +17,11 @@ final class FilmPickerViewModel: ObservableObject {
 
     @Published var isSaving: Bool = false
     @Published var hasSavedCurrentLook: Bool = false
+    @Published var showPhotoPermissionFallback: Bool = false
     @Published var toastMessage: String?
     @Published var toastIsError: Bool = false
 
+    let permissions: PermissionsManager
     private let renderEngine: FilmRenderEngine
     private let exporter: CameraRollExporter
     private var sourceCI: CIImage?
@@ -28,11 +30,13 @@ final class FilmPickerViewModel: ObservableObject {
     init(
         shot: CapturedShot,
         renderEngine: FilmRenderEngine,
-        exporter: CameraRollExporter
+        exporter: CameraRollExporter,
+        permissions: PermissionsManager
     ) {
         self.shot = shot
         self.renderEngine = renderEngine
         self.exporter = exporter
+        self.permissions = permissions
     }
 
     func load() {
@@ -99,6 +103,13 @@ final class FilmPickerViewModel: ObservableObject {
         Task {
             defer { isSaving = false }
 
+            let photoPermission = await permissions.requestPhotoAddAccess()
+            guard photoPermission.isGranted else {
+                HapticsManager.shared.error()
+                showPhotoPermissionFallback = true
+                return
+            }
+
             // Full native resolution render (from RAW via CIRAWFilter when available)
             let fullResImage: UIImage? = await Task.detached(priority: .userInitiated) {
                 guard let fullSource = engine.loadSourceCIImage(from: captured, maxDimension: nil) else {
@@ -123,6 +134,10 @@ final class FilmPickerViewModel: ObservableObject {
                 hasSavedCurrentLook = true
                 HapticsManager.shared.success()
                 showToast("Saved to Camera Roll", isError: false)
+            } catch CameraRollExporter.ExportError.permissionDenied {
+                HapticsManager.shared.error()
+                permissions.refresh()
+                showPhotoPermissionFallback = true
             } catch {
                 HapticsManager.shared.error()
                 showToast(error.localizedDescription, isError: true)

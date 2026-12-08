@@ -4,11 +4,19 @@ import UIKit
 /// Phase 1 root coordinator connecting CameraView -> FilmPickerView,
 /// plus deterministic launch-argument routing for automated Simulator screenshot tests.
 struct RootView: View {
-    @StateObject private var cameraViewModel = CameraViewModel()
+    @StateObject private var permissions: PermissionsManager
+    @StateObject private var cameraViewModel: CameraViewModel
     @State private var activeShot: CapturedShot?
 
     private let renderEngine = FilmRenderEngine()
     private let exporter = CameraRollExporter()
+
+    @MainActor
+    init() {
+        let perms = PermissionsManager()
+        _permissions = StateObject(wrappedValue: perms)
+        _cameraViewModel = StateObject(wrappedValue: CameraViewModel(permissions: perms))
+    }
 
     var body: some View {
         ZStack {
@@ -23,7 +31,8 @@ struct RootView: View {
                 FilmPickerView(
                     shot: shot,
                     renderEngine: renderEngine,
-                    exporter: exporter
+                    exporter: exporter,
+                    permissions: permissions
                 ) {
                     withAnimation(MinimalFilmTheme.springCalm) {
                         activeShot = nil

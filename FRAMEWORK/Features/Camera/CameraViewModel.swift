@@ -3,15 +3,15 @@ import CoreGraphics
 import SwiftUI
 import UIKit
 
-/// MVVM ViewModel for Phase 1 Camera screen: viewfinder aspect ratios, manual exposure controls,
-/// RAW toggle, tap-to-focus, and shutter release.
+/// MVVM ViewModel for Camera screen: viewfinder aspect ratios, manual exposure & focus controls,
+/// RAW toggle, camera permission lifecycle, tap-to-focus, and shutter release.
 @MainActor
 final class CameraViewModel: ObservableObject {
     @Published var aspectRatio: AspectRatioOption = .threeFour
     @Published var settings: CameraSettings = .default
     @Published var showGrid: Bool = true
     @Published var showManualControls: Bool = false
-    @Published var isFrameAligned: Bool = true // Phase 2 Vision coach will drive this dynamically
+    @Published var isFrameAligned: Bool = true // Phase 2 Step B Vision coach will drive this dynamically
     @Published var isCapturing: Bool = false
     @Published var shutterCurtainOpacity: Double = 0
     @Published var focusPoint: CGPoint?
@@ -19,14 +19,19 @@ final class CameraViewModel: ObservableObject {
     @Published var errorMessage: String?
 
     let cameraService: CameraService
+    let permissions: PermissionsManager
     private var cancellables = Set<AnyCancellable>()
 
-    init(cameraService: CameraService = CameraService()) {
+    init(
+        cameraService: CameraService = CameraService(),
+        permissions: PermissionsManager = PermissionsManager()
+    ) {
         self.cameraService = cameraService
-        bindService()
+        self.permissions = permissions
+        bindServices()
     }
 
-    private func bindService() {
+    private func bindServices() {
         cameraService.onLiveSettingsUpdate = { [weak self] sample in
             Task { @MainActor in
                 guard let self else { return }
@@ -35,6 +40,9 @@ final class CameraViewModel: ObservableObject {
                 }
                 if self.settings.isAutoShutter {
                     self.settings.shutterSpeedSeconds = sample.shutterSpeedSeconds
+                }
+                if self.settings.isAutoFocus {
+                    self.settings.lensPosition = sample.lensPosition
                 }
                 self.settings.fStop = sample.fStop
             }
@@ -46,17 +54,46 @@ final class CameraViewModel: ObservableObject {
                 self?.objectWillChange.send()
             }
             .store(in: &cancellables)
+
+        permissions.objectWillChange
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.objectWillChange.send()
+            }
+            .store(in: &cancellables)
     }
 
     func onAppear() {
-        cameraService.start()
+        Task {
+            await requestOrStartCamera()
+        }
+    }
+
+    func refreshPermissionAndStart() {
+        permissions.refresh()
+        if permissions.cameraState.isGranted {
+            cameraService.start()
+        } else if permissions.cameraState == .notDetermined {
+            Task {
+                await requestOrStartCamera()
+            }
+        }
+    }
+
+    private func requestOrStartCamera() async {
+        let state = await permissions.requestCameraAccess()
+        if state.isGranted {
+            cameraService.start()
+        } else {
+            cameraService.stop()
+        }
     }
 
     func onDisappear() {
         cameraService.stop()
     }
 
-    // MARK: - Controls
+    // MARK: - Exposure & Focus Controls
 
     func selectAspectRatio(_ ratio: AspectRatioOption) {
         guard aspectRatio != ratio else { return }
@@ -112,12 +149,26 @@ final class CameraViewModel: ObservableObject {
         cameraService.applyManualExposure(settings)
     }
 
+    func setLensPosition(_ value: Double) {
+        settings.isAutoFocus = false
+        settings.lensPosition = CameraSettings.clampedLensPosition(value)
+        cameraService.applyManualFocus(settings)
+    }
+
+    func toggleAutoFocus() {
+        HapticsManager.shared.selection()
+        settings.isAutoFocus.toggle()
+        cameraService.applyManualFocus(settings)
+    }
+
     func resetManualExposure() {
         HapticsManager.shared.tap()
         settings.isAutoISO = true
         settings.isAutoShutter = true
+        settings.isAutoFocus = true
         settings.exposureBias = 0.0
         cameraService.applyManualExposure(settings)
+        cameraService.applyManualFocus(settings)
     }
 
     func flipOrCycleScene() {
@@ -127,6 +178,7 @@ final class CameraViewModel: ObservableObject {
 
     func focus(normalized: CGPoint, viewLocation: CGPoint) {
         HapticsManager.shared.tap()
+        settings.isAutoFocus = true
         cameraService.focus(at: normalized)
         withAnimation(MinimalFilmTheme.springSubtle) {
             focusPoint = viewLocation
@@ -141,11 +193,10 @@ final class CameraViewModel: ObservableObject {
     // MARK: - Capture
 
     func capture(onCaptured: @escaping (CapturedShot) -> Void) {
-        guard !isCapturing else { return }
+        guard !isCapturing, permissions.cameraState.isGranted else { return }
         isCapturing = true
         HapticsManager.shared.shutter()
 
-        // Calm analog mechanical shutter curtain dip
         shutterCurtainOpacity = 0.82
         withAnimation(.easeOut(duration: 0.18)) {
             shutterCurtainOpacity = 0

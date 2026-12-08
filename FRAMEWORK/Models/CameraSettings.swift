@@ -24,7 +24,7 @@ enum FlashOption: String, CaseIterable, Codable, Hashable, Identifiable {
     }
 }
 
-/// Live manual exposure parameters and captured sensor EXIF values rendered in SF Mono.
+/// Live manual exposure & focus parameters and captured sensor EXIF values rendered in SF Mono.
 struct CameraSettings: Codable, Equatable, Hashable {
     var iso: Double = 400
     var shutterSpeedSeconds: Double = 1.0 / 125.0
@@ -36,8 +36,15 @@ struct CameraSettings: Codable, Equatable, Hashable {
     var isRAWEnabled: Bool = true
     var isAutoISO: Bool = true
     var isAutoShutter: Bool = true
+    var isAutoFocus: Bool = true
+    /// Normalized AVCaptureDevice lensPosition in [0.0 (near) ... 1.0 (far / infinity)].
+    var lensPosition: Double = 0.5
 
     static let `default` = CameraSettings()
+
+    static func clampedLensPosition(_ value: Double) -> Double {
+        min(max(value, 0.0), 1.0)
+    }
 
     var formattedISO: String {
         "ISO \(Int(round(iso)))"
@@ -58,6 +65,20 @@ struct CameraSettings: Codable, Equatable, Hashable {
     var formattedEV: String {
         if abs(exposureBias) < 0.05 { return "0.0 EV" }
         return String(format: "%+.1f EV", exposureBias)
+    }
+
+    var formattedFocus: String {
+        if isAutoFocus {
+            return "AF"
+        }
+        let clamped = Self.clampedLensPosition(lensPosition)
+        if clamped <= 0.03 { return "MF NEAR" }
+        if clamped >= 0.97 { return "MF ∞" }
+        return String(format: "MF %.2f", clamped)
+    }
+
+    var hasManualOverrides: Bool {
+        !isAutoISO || !isAutoShutter || !isAutoFocus || abs(exposureBias) >= 0.05
     }
 
     var telemetrySummary: String {

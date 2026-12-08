@@ -4,7 +4,7 @@ import CoreMedia
 import ImageIO
 import UIKit
 
-/// AVFoundation camera pipeline supporting live viewfinder, manual ISO/shutter/EV/flash controls,
+/// AVFoundation camera pipeline supporting live viewfinder, manual ISO/shutter/EV/flash/focus (`lensPosition`),
 /// Bayer RAW / Apple ProRAW (.dng) capture, and an automatic Simulator Demo Mode fallback.
 final class CameraService: NSObject, ObservableObject {
     let session = AVCaptureSession()
@@ -12,6 +12,7 @@ final class CameraService: NSObject, ObservableObject {
     @Published var isAuthorized: Bool = false
     @Published var isUsingSimulatorFeed: Bool = false
     @Published var isRAWSupported: Bool = true
+    @Published var isManualFocusSupported: Bool = true
     @Published var minISO: Double = 50
     @Published var maxISO: Double = 3200
     @Published var cameraPosition: AVCaptureDevice.Position = .back
@@ -50,11 +51,21 @@ final class CameraService: NSObject, ObservableObject {
 
     // MARK: - Lifecycle
 
+    /// Starts the camera session assuming authorization has already been checked by PermissionsManager.
     func start() {
         #if targetEnvironment(simulator)
         activateSimulatorMode()
         #else
-        checkAuthorizationAndConfigure()
+        guard AVCaptureDevice.authorizationStatus(for: .video) == .authorized else {
+            DispatchQueue.main.async {
+                self.isAuthorized = false
+            }
+            return
+        }
+        DispatchQueue.main.async {
+            self.isAuthorized = true
+        }
+        configureSession()
         #endif
     }
 
@@ -72,29 +83,10 @@ final class CameraService: NSObject, ObservableObject {
             self.isAuthorized = true
             self.isUsingSimulatorFeed = true
             self.isRAWSupported = true
+            self.isManualFocusSupported = true
             self.minISO = 50
             self.maxISO = 3200
             self.simulatorSceneName = self.simulatorScenes[self.simulatorIndex]
-        }
-    }
-
-    private func checkAuthorizationAndConfigure() {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            DispatchQueue.main.async { self.isAuthorized = true }
-            configureSession()
-        case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
-                DispatchQueue.main.async { self?.isAuthorized = granted }
-                if granted {
-                    self?.configureSession()
-                } else {
-                    self?.activateSimulatorMode()
-                }
-            }
-        default:
-            DispatchQueue.main.async { self.isAuthorized = false }
-            activateSimulatorMode()
         }
     }
 
@@ -108,7 +100,6 @@ final class CameraService: NSObject, ObservableObject {
                   let input = try? AVCaptureDeviceInput(device: device),
                   self.session.canAddInput(input) else {
                 self.session.commitConfiguration()
-                self.activateSimulatorMode()
                 return
             }
 
@@ -137,12 +128,14 @@ final class CameraService: NSObject, ObservableObject {
 
             let supportsRAW = !self.photoOutput.availableRawPhotoPixelFormatTypes.isEmpty ||
                 self.photoOutput.isAppleProRAWSupported
+            let supportsManualFocus = device.isLockingFocusWithCustomLensPositionSupported
             let minISOVal = Double(device.activeFormat.minISO)
             let maxISOVal = Double(device.activeFormat.maxISO)
 
             DispatchQueue.main.async {
                 self.isUsingSimulatorFeed = false
                 self.isRAWSupported = supportsRAW
+                self.isManualFocusSupported = supportsManualFocus
                 self.minISO = minISOVal
                 self.maxISO = maxISOVal
             }
@@ -199,6 +192,27 @@ final class CameraService: NSObject, ObservableObject {
                               CMTimeGetSeconds(device.activeFormat.maxExposureDuration))
                     let duration = CMTime(seconds: targetSec, preferredTimescale: 1_000_000)
                     device.setExposureModeCustom(duration: duration, iso: targetISO, completionHandler: nil)
+                }
+            } catch {}
+        }
+    }
+
+    /// Applies Auto Focus (`continuousAutoFocus`) or Manual Focus (`setFocusModeLocked(lensPosition:)`, 0.0 near ... 1.0 far).
+    func applyManualFocus(_ settings: CameraSettings) {
+        guard !isUsingSimulatorFeed else { return }
+        sessionQueue.async { [weak self] in
+            guard let device = self?.activeDevice else { return }
+            do {
+                try device.lockForConfiguration()
+                defer { device.unlockForConfiguration() }
+
+                if settings.isAutoFocus {
+                    if device.isFocusModeSupported(.continuousAutoFocus) {
+                        device.focusMode = .continuousAutoFocus
+                    }
+                } else if device.isLockingFocusWithCustomLensPositionSupported {
+                    let position = Float(CameraSettings.clampedLensPosition(settings.lensPosition))
+                    device.setFocusModeLocked(lensPosition: position, completionHandler: nil)
                 }
             } catch {}
         }
@@ -323,6 +337,7 @@ extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
         sample.shutterSpeedSeconds = CMTimeGetSeconds(device.exposureDuration)
         sample.fStop = Double(device.lensAperture)
         sample.exposureBias = Double(device.exposureTargetBias)
+        sample.lensPosition = Double(device.lensPosition)
         onLiveSettingsUpdate?(sample)
     }
 }

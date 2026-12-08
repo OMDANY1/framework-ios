@@ -11,12 +11,14 @@ struct FilmPickerView: View {
         shot: CapturedShot,
         renderEngine: FilmRenderEngine,
         exporter: CameraRollExporter,
+        permissions: PermissionsManager,
         onDismiss: @escaping () -> Void
     ) {
         _viewModel = StateObject(wrappedValue: FilmPickerViewModel(
             shot: shot,
             renderEngine: renderEngine,
-            exporter: exporter
+            exporter: exporter,
+            permissions: permissions
         ))
         self.onDismiss = onDismiss
     }
@@ -48,6 +50,21 @@ struct FilmPickerView: View {
         }
         .onAppear {
             viewModel.load()
+        }
+        .sheet(isPresented: $viewModel.showPhotoPermissionFallback) {
+            PermissionFallbackView(
+                kind: .photoLibraryAdd,
+                isRestricted: viewModel.permissions.photoAddState == .restricted,
+                onOpenSettings: { viewModel.permissions.openAppSettings() },
+                onRetry: {
+                    viewModel.permissions.refresh()
+                    if viewModel.permissions.photoAddState.isGranted {
+                        viewModel.showPhotoPermissionFallback = false
+                        viewModel.saveToCameraRoll()
+                    }
+                },
+                onDismiss: { viewModel.showPhotoPermissionFallback = false }
+            )
         }
     }
 

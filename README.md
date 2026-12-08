@@ -4,9 +4,10 @@
 
 ---
 
-## Current Status: Phase 1 + macOS Cloud CI Setup
+## Current Status: Phase 2 — Step A + macOS Cloud CI
 
-1. **Camera (`FRAMEWORK/Features/Camera/`)**: Full-screen viewfinder (`AVCaptureVideoPreviewLayer` + Simulator Demo Mode), aspect ratio switcher (`3:4`, `4:5`, `1:1`, `9:16`), amber-aligned shutter button, and `.ultraThinMaterial` Manual Exposure sheet (ISO, Shutter Speed, Exposure Compensation EV, Flash, RAW toggle).
+1. **Camera (`FRAMEWORK/Features/Camera/`)**: Full-screen viewfinder (`AVCaptureVideoPreviewLayer` + Simulator Demo Mode), measured viewfinder geometry (`CameraLayoutMetrics`) anchored right above the bottom info bar to close the dead vertical gap, aspect ratio switcher (`3:4`, `4:5`, `1:1`, `9:16`), amber-aligned shutter button, `.ultraThinMaterial` Manual Controls sheet (Flash, RAW toggle, **Manual Focus `lensPosition` Near–Far slider + AF/MF toggle**, ISO, Shutter Speed, Exposure Compensation EV), and graceful Camera/Photos permission fallback screen (`PermissionFallbackView`).
+   - *Future work:* Live **Focus Peaking** overlay is deferred until a dedicated Metal `MTKView` live preview shader pipeline replaces `AVCaptureVideoPreviewLayer`.
 2. **Film Picker (`FRAMEWORK/Features/FilmPicker/`)**: Live Core Image + Metal preview on the captured photo with `Original` + 3 analog film looks (**Color Negative**, **Portrait 400**, **Mono**) and strength slider.
 3. **Camera Roll Save (`FRAMEWORK/Services/Export/CameraRollExporter.swift`)**: Full-resolution render saved to Photos via `PHPhotoLibrary`.
 4. **Unit Tests (`FRAMEWORKTests/`)**: Baseline unit tests for aspect ratio cropping, telemetry formatting, film look catalog, and Core Image / Metal rendering.
@@ -64,10 +65,10 @@ Follow these steps from Windows to compile and test `FRAMEWORK` on a real GitHub
 
 The iOS Simulator cannot exercise camera hardware, sensor RAW pipelines, optical focus actuators, or real-time Vision/Metal thermal behavior. Verify these items on a real iPhone running iOS 16+:
 
-- [ ] **Camera & Photos Permissions:** First-launch prompts for Camera (`NSCameraUsageDescription`) and Photos add-only (`NSPhotoLibraryAddUsageDescription`), plus graceful denied-permission recovery.
+- [ ] **Camera & Photos Permissions & Fallback Screen:** Test first-launch prompts (`NSCameraUsageDescription`, `NSPhotoLibraryAddUsageDescription`), intentionally denying Camera and Photos access, verifying `PermissionFallbackView` appears cleanly, and confirming **Open Settings** + returning to the app recovers automatically.
 - [ ] **Bayer RAW / Apple ProRAW (`.dng`) Capture:** Confirm `.dng` files write cleanly on supported iPhones, decode via `CIRAWFilter`, and fall back cleanly to HEIC on devices without ProRAW.
 - [ ] **Manual Exposure Controls:** Verify `setExposureModeCustom(duration:iso:)` and `setExposureTargetBias` smoothly adjust live preview brightness within the active camera format's `minISO...maxISO` and duration bounds.
-- [ ] **Manual Focus (`lensPosition`, Phase 2 Step A):** Verify smooth near-to-far focus pull with `setFocusModeLocked(lensPosition:)` and AF/MF handoff without focus hunting.
+- [ ] **Manual Focus (`lensPosition`):** Verify smooth near-to-far focus pull with `setFocusModeLocked(lensPosition:)`, `AF/MF` toggle handoff, and tap-to-focus reset back to `AF` without focus hunting. (Focus peaking is deferred as future work.)
 - [ ] **Real-Time Vision Framing & Tracking Performance (Phase 2 Steps B–C):** Verify sustained frame rate, smooth overlay motion, low latency, and acceptable battery/thermal behavior during continuous `Auto Frame` analysis and `VNTrackObjectRequest` tracking.
 - [ ] **Metal Shader Export, Unit Test & Memory Pressure:** Run `testFilmRenderEngineOutputsCroppedImageForAllPhase1Looks` on a physical iPhone (skipped on Simulator via `XCTSkip`) and verify full-resolution (12MP / 48MP) `AnalogFilmProcessor` Metal rendering saves cleanly to Camera Roll without memory spikes or orientation rotation bugs.
 - [ ] **Haptic Calibration:** Verify light shutter, alignment, and slider haptics feel restrained and responsive on physical Taptic Engine hardware.

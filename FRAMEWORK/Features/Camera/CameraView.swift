@@ -1,99 +1,40 @@
 import SwiftUI
 
-/// Phase 1 Camera Screen: calm Minimal Film full-screen viewfinder with aspect ratio switcher
-/// (3:4, 4:5, 1:1, 9:16), translucent .ultraThinMaterial HUD panels, SF Mono exposure readout,
-/// gently amber-glowing shutter, and manual controls bottom sheet.
+/// Camera Screen: calm Minimal Film full-screen viewfinder with dynamically balanced framing
+/// (eliminating the empty gap above the bottom info bar), aspect ratio switcher (3:4, 4:5, 1:1, 9:16),
+/// manual focus & exposure drawer, and graceful permission fallback screen.
 struct CameraView: View {
     @ObservedObject var viewModel: CameraViewModel
+    @Environment(\.scenePhase) private var scenePhase
     let onCaptured: (CapturedShot) -> Void
 
+    @State private var topBarHeight: CGFloat = 46
+    @State private var bottomDeckHeight: CGFloat = 152
+
     var body: some View {
-        ZStack {
-            // 1. Live Full-Screen Viewfinder
-            CameraPreviewView(cameraService: viewModel.cameraService)
-
-            // 2. Aspect Ratio Crop Matte + Minimal Hairline Grid + Tap-to-Focus
-            GeometryReader { geo in
-                let frameRect = computeViewportRect(in: geo.size)
-
-                ZStack {
-                    ViewfinderMaskShape(hole: frameRect)
-                        .fill(MinimalFilmTheme.background.opacity(0.82), style: FillStyle(eoFill: true))
-                        .allowsHitTesting(false)
-
-                    // Thin 1px viewfinder frame border
-                    Rectangle()
-                        .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
-                        .frame(width: frameRect.width, height: frameRect.height)
-                        .position(x: frameRect.midX, y: frameRect.midY)
-                        .allowsHitTesting(false)
-
-                    // Subtle rule-of-thirds composition hairlines
-                    if viewModel.showGrid {
-                        MinimalGridShape(rect: frameRect)
-                            .stroke(Color.white.opacity(0.10), lineWidth: 0.75)
-                            .allowsHitTesting(false)
-                    }
-
-                    // Quiet rangefinder corner brackets indicating frame readiness
-                    ViewfinderCornersShape(armRatio: 0.08)
-                        .stroke(
-                            viewModel.isFrameAligned ? MinimalFilmTheme.amber.opacity(0.75) : MinimalFilmTheme.textPrimary.opacity(0.45),
-                            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
-                        )
-                        .frame(width: frameRect.width - 28, height: frameRect.height - 28)
-                        .position(x: frameRect.midX, y: frameRect.midY)
-                        .allowsHitTesting(false)
-
-                    // Tap-to-focus minimal hairline square
-                    if let pt = viewModel.focusPoint {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .strokeBorder(MinimalFilmTheme.amber, lineWidth: 1.25)
-                            .frame(width: 56, height: 56)
-                            .position(pt)
-                            .transition(.scale(scale: 1.25).combined(with: .opacity))
-                            .allowsHitTesting(false)
-                    }
-                }
-                .contentShape(Rectangle())
-                .gesture(
-                    SpatialTapGesture()
-                        .onEnded { tap in
-                            guard frameRect.contains(tap.location) else { return }
-                            let norm = CGPoint(
-                                x: (tap.location.x - frameRect.minX) / max(frameRect.width, 1),
-                                y: (tap.location.y - frameRect.minY) / max(frameRect.height, 1)
-                            )
-                            viewModel.focus(normalized: norm, viewLocation: tap.location)
-                        }
+        Group {
+            if viewModel.permissions.cameraState.needsFallbackScreen {
+                PermissionFallbackView(
+                    kind: .camera,
+                    isRestricted: viewModel.permissions.cameraState == .restricted,
+                    onOpenSettings: { viewModel.permissions.openAppSettings() },
+                    onRetry: { viewModel.refreshPermissionAndStart() }
                 )
-            }
-
-            // 3. Brief mechanical dark shutter curtain dip
-            MinimalFilmTheme.background
-                .opacity(viewModel.shutterCurtainOpacity)
-                .ignoresSafeArea()
-                .allowsHitTesting(false)
-
-            // 4. Minimal Floating Blur Panels with Generous Breathing Room
-            VStack(spacing: 0) {
-                topBar
-                    .padding(.horizontal, 18)
-                    .padding(.top, 10)
-
-                Spacer()
-
-                bottomDeck
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 18)
+            } else {
+                cameraInterface
             }
         }
-        .background(MinimalFilmTheme.background)
+        .background(MinimalFilmTheme.background.ignoresSafeArea())
         .onAppear {
             viewModel.onAppear()
         }
         .onDisappear {
             viewModel.onDisappear()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active {
+                viewModel.refreshPermissionAndStart()
+            }
         }
         .sheet(isPresented: $viewModel.showManualControls) {
             ManualControlsSheet(viewModel: viewModel)
@@ -108,7 +49,122 @@ struct CameraView: View {
         }
     }
 
-    // MARK: - Top Translucent Bar (Brand Emblem, Aspect Switcher, Flash, RAW)
+    // MARK: - Main Camera Viewfinder + Measured Rebalanced Framing
+
+    private var cameraInterface: some View {
+        GeometryReader { outerGeo in
+            let safeTop = outerGeo.safeAreaInsets.top
+            let safeBottom = outerGeo.safeAreaInsets.bottom
+            let fullSize = CGSize(
+                width: outerGeo.size.width,
+                height: outerGeo.size.height + safeTop + safeBottom
+            )
+            let topReserved = safeTop + 8 + topBarHeight
+            let bottomReserved = safeBottom + 14 + bottomDeckHeight
+            let frameRect = CameraLayoutMetrics.viewportRect(
+                in: fullSize,
+                aspectRatio: viewModel.aspectRatio,
+                topReserved: topReserved,
+                bottomReserved: bottomReserved
+            )
+
+            ZStack {
+                // 1. Live Full-Screen Viewfinder
+                CameraPreviewView(cameraService: viewModel.cameraService)
+
+                // 2. Rebalanced Aspect Matte + Minimal Hairline Grid + Tap-to-Focus
+                ZStack {
+                    ViewfinderMaskShape(hole: frameRect)
+                        .fill(MinimalFilmTheme.background.opacity(0.84), style: FillStyle(eoFill: true))
+                        .allowsHitTesting(false)
+
+                    // Thin 1px viewfinder gate border
+                    Rectangle()
+                        .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+                        .frame(width: frameRect.width, height: frameRect.height)
+                        .position(x: frameRect.midX, y: frameRect.midY)
+                        .allowsHitTesting(false)
+
+                    // Subtle rule-of-thirds composition hairlines
+                    if viewModel.showGrid {
+                        MinimalGridShape(rect: frameRect)
+                            .stroke(Color.white.opacity(0.10), lineWidth: 0.75)
+                            .allowsHitTesting(false)
+                    }
+
+                    // Quiet rangefinder alignment corner ticks
+                    ViewfinderCornersShape(armRatio: 0.08)
+                        .stroke(
+                            viewModel.isFrameAligned ? MinimalFilmTheme.amber.opacity(0.75) : MinimalFilmTheme.textPrimary.opacity(0.45),
+                            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+                        )
+                        .frame(width: max(frameRect.width - 28, 40), height: max(frameRect.height - 28, 40))
+                        .position(x: frameRect.midX, y: frameRect.midY)
+                        .allowsHitTesting(false)
+
+                    // Tap-to-focus minimal hairline square
+                    if let pt = viewModel.focusPoint {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .strokeBorder(MinimalFilmTheme.amber, lineWidth: 1.25)
+                            .frame(width: 56, height: 56)
+                            .position(pt)
+                            .transition(.scale(scale: 1.25).combined(with: .opacity))
+                            .allowsHitTesting(false)
+                    }
+                }
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .gesture(
+                    SpatialTapGesture()
+                        .onEnded { tap in
+                            guard frameRect.contains(tap.location) else { return }
+                            let norm = CGPoint(
+                                x: (tap.location.x - frameRect.minX) / max(frameRect.width, 1),
+                                y: (tap.location.y - frameRect.minY) / max(frameRect.height, 1)
+                            )
+                            viewModel.focus(normalized: norm, viewLocation: tap.location)
+                        }
+                )
+
+                // 3. Brief mechanical dark shutter curtain dip
+                MinimalFilmTheme.background
+                    .opacity(viewModel.shutterCurtainOpacity)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+
+                // 4. Minimal Floating Blur Panels with Measured Heights
+                VStack(spacing: 0) {
+                    topBar
+                        .background(
+                            GeometryReader { g in
+                                Color.clear.preference(key: TopBarHeightKey.self, value: g.size.height)
+                            }
+                        )
+                        .padding(.horizontal, 18)
+                        .padding(.top, 8)
+
+                    Spacer()
+
+                    bottomDeck
+                        .background(
+                            GeometryReader { g in
+                                Color.clear.preference(key: BottomDeckHeightKey.self, value: g.size.height)
+                            }
+                        )
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 14)
+                }
+            }
+            .onPreferenceChange(TopBarHeightKey.self) { h in
+                if h > 0 { topBarHeight = h }
+            }
+            .onPreferenceChange(BottomDeckHeightKey.self) { h in
+                if h > 0 { bottomDeckHeight = h }
+            }
+        }
+    }
+
+    // MARK: - Top Translucent Bar
 
     private var topBar: some View {
         HStack(spacing: 10) {
@@ -116,7 +172,6 @@ struct CameraView: View {
                 .frame(width: 38, height: 38)
                 .filmGlass(cornerRadius: 12)
 
-            // Aspect Ratio Switcher (3:4, 4:5, 1:1, 9:16)
             HStack(spacing: 2) {
                 ForEach(AspectRatioOption.allCases) { option in
                     let isSelected = viewModel.aspectRatio == option
@@ -142,7 +197,6 @@ struct CameraView: View {
 
             Spacer()
 
-            // RAW indicator toggle
             Button {
                 viewModel.toggleRAW()
             } label: {
@@ -155,7 +209,6 @@ struct CameraView: View {
             }
             .buttonStyle(.plain)
 
-            // Flash quick toggle
             Button {
                 viewModel.cycleFlash()
             } label: {
@@ -169,19 +222,22 @@ struct CameraView: View {
         }
     }
 
-    // MARK: - Bottom Deck (SF Mono Telemetry Strip + Shutter + Manual Controls)
+    // MARK: - Bottom Deck (SF Mono Telemetry Bar + Shutter + Manual Controls)
 
     private var bottomDeck: some View {
-        VStack(spacing: 14) {
-            // Quiet SF Mono Telemetry Bar + Manual Controls Trigger
-            HStack(spacing: 12) {
-                HStack(spacing: 10) {
+        VStack(spacing: 10) {
+            HStack(spacing: 10) {
+                HStack(spacing: 8) {
                     Text(viewModel.settings.formattedISO)
                     Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
                     Text("\(viewModel.settings.formattedShutter)s")
                     Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
                     Text(viewModel.settings.formattedAperture)
-                    if abs(viewModel.settings.exposureBias) >= 0.05 {
+                    if !viewModel.settings.isAutoFocus {
+                        Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
+                        Text(viewModel.settings.formattedFocus)
+                            .foregroundColor(MinimalFilmTheme.amber)
+                    } else if abs(viewModel.settings.exposureBias) >= 0.05 {
                         Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
                         Text(viewModel.settings.formattedEV)
                             .foregroundColor(MinimalFilmTheme.amber)
@@ -189,6 +245,8 @@ struct CameraView: View {
                 }
                 .font(MinimalFilmTheme.mono(11, weight: .medium))
                 .foregroundColor(MinimalFilmTheme.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
 
                 Spacer()
 
@@ -202,12 +260,10 @@ struct CameraView: View {
                 .buttonStyle(.plain)
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.vertical, 9)
             .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius)
 
-            // Main Control Strip: Manual Controls | Shutter | Flip / Scene
             HStack {
-                // Manual Exposure Controls Button
                 Button {
                     HapticsManager.shared.tap()
                     viewModel.showManualControls = true
@@ -219,19 +275,18 @@ struct CameraView: View {
                             .font(MinimalFilmTheme.mono(9, weight: .semibold))
                     }
                     .foregroundColor(
-                        (!viewModel.settings.isAutoISO || !viewModel.settings.isAutoShutter || abs(viewModel.settings.exposureBias) >= 0.05)
+                        viewModel.settings.hasManualOverrides
                             ? MinimalFilmTheme.amber
                             : MinimalFilmTheme.textPrimary
                     )
                     .frame(width: 58, height: 54)
-                    .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius)
+                    .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius, isActive: viewModel.settings.hasManualOverrides)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("framework_manual_button")
 
                 Spacer()
 
-                // Gently Amber-Glowing Shutter Button
                 FilmShutterButton(
                     isAligned: viewModel.isFrameAligned,
                     isCapturing: viewModel.isCapturing
@@ -241,7 +296,6 @@ struct CameraView: View {
 
                 Spacer()
 
-                // Flip Camera (or cycle analog demo scene on Simulator)
                 Button {
                     viewModel.flipOrCycleScene()
                 } label: {
@@ -259,31 +313,23 @@ struct CameraView: View {
                 .accessibilityIdentifier("framework_flip_button")
             }
             .padding(.horizontal, 14)
-            .padding(.vertical, 10)
+            .padding(.vertical, 9)
             .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius)
         }
     }
+}
 
-    private func computeViewportRect(in size: CGSize) -> CGRect {
-        let topSafe: CGFloat = 76
-        let bottomSafe: CGFloat = 196
-        let availH = max(size.height - topSafe - bottomSafe, 260)
-        let availW = size.width
+private struct TopBarHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 46
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
 
-        if viewModel.aspectRatio == .nineSixteen {
-            return CGRect(x: 0, y: 0, width: size.width, height: size.height)
-        }
-
-        let targetRatio = viewModel.aspectRatio.ratio
-        var w = availW
-        var h = w / targetRatio
-        if h > availH {
-            h = availH
-            w = h * targetRatio
-        }
-        let x = (size.width - w) * 0.5
-        let y = topSafe + (availH - h) * 0.5
-        return CGRect(x: x, y: y, width: w, height: h)
+private struct BottomDeckHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 152
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }
 
