@@ -3,10 +3,13 @@ import SwiftUI
 /// Calm Minimal Film fallback screen shown when Camera or Photo Library access is denied or restricted.
 struct PermissionFallbackView: View {
     let kind: PermissionKind
-    let isRestricted: Bool
-    let onOpenSettings: () -> Void
+    let state: PermissionState
+    let onPrimaryAction: () -> Void
     let onRetry: () -> Void
     var onDismiss: (() -> Void)? = nil
+
+    private var isRestricted: Bool { state == .restricted }
+    private var isNotDetermined: Bool { state == .notDetermined }
 
     var body: some View {
         ZStack {
@@ -57,21 +60,30 @@ struct PermissionFallbackView: View {
                     }
 
                     VStack(spacing: 10) {
-                        if !isRestricted {
+                        if isNotDetermined {
+                            FilmActionButton(
+                                title: kind == .camera ? "Allow Camera Access" : "Allow Photos Access",
+                                icon: kind.symbolName,
+                                isPrimary: true,
+                                action: onPrimaryAction
+                            )
+                        } else if !isRestricted {
                             FilmActionButton(
                                 title: "Open Settings",
                                 icon: "gearshape",
                                 isPrimary: true,
-                                action: onOpenSettings
+                                action: onPrimaryAction
                             )
                         }
 
-                        FilmActionButton(
-                            title: "Check Permission Again",
-                            icon: "arrow.clockwise",
-                            isPrimary: false,
-                            action: onRetry
-                        )
+                        if !isNotDetermined {
+                            FilmActionButton(
+                                title: "Check Permission Again",
+                                icon: "arrow.clockwise",
+                                isPrimary: false,
+                                action: onRetry
+                            )
+                        }
                     }
                     .padding(.top, 4)
                 }

@@ -84,5 +84,7 @@ final class FrameworkStepATests: XCTestCase {
         XCTAssertFalse(PermissionState.authorized.needsFallbackScreen)
         XCTAssertFalse(PermissionState.limited.needsFallbackScreen)
         XCTAssertFalse(PermissionState.notDetermined.needsFallbackScreen)
+        XCTAssertTrue(PermissionState.notDetermined.needsUserPrompt)
+        XCTAssertFalse(PermissionState.authorized.needsUserPrompt)
     }
 }

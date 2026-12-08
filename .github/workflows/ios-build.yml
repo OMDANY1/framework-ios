@@ -104,6 +104,8 @@ jobs:
           echo "Selected iOS Simulator UDID: $SIM_UDID"
           xcrun simctl boot "$SIM_UDID" || true
           xcrun simctl bootstatus "$SIM_UDID" -b
+          xcrun simctl privacy "$SIM_UDID" grant camera com.frameworkcamera.app || true
+          xcrun simctl privacy "$SIM_UDID" grant photos com.frameworkcamera.app || true
           rm -rf TestResults.xcresult
           xcodebuild test \
             -project FRAMEWORK.xcodeproj \
@@ -112,11 +114,24 @@ jobs:
             -destination "id=$SIM_UDID" \
             -only-testing:FRAMEWORKTests \
             -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES \
+            -default-test-execution-time-allowance 60 \
+            -maximum-test-execution-time-allowance 120 \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             2>&1 | tee "$RUNNER_TEMP/build-logs/xcodebuild-test.log"
+
+      - name: Print last 50 lines of xcodebuild-test.log on failure
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/build-logs/xcodebuild-test.log" ]; then
+            echo "===== LAST 50 LINES OF xcodebuild-test.log ====="
+            tail -n 50 "$RUNNER_TEMP/build-logs/xcodebuild-test.log"
+          else
+            echo "xcodebuild-test.log not found."
+          fi
 
       - name: Upload build & test logs
         if: always()

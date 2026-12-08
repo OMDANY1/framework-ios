@@ -13,11 +13,17 @@ struct CameraView: View {
 
     var body: some View {
         Group {
-            if viewModel.permissions.cameraState.needsFallbackScreen {
+            if !viewModel.permissions.cameraState.isGranted {
                 PermissionFallbackView(
                     kind: .camera,
-                    isRestricted: viewModel.permissions.cameraState == .restricted,
-                    onOpenSettings: { viewModel.permissions.openAppSettings() },
+                    state: viewModel.permissions.cameraState,
+                    onPrimaryAction: {
+                        if viewModel.permissions.cameraState.needsUserPrompt {
+                            viewModel.requestCameraPermissionFromUserAction()
+                        } else {
+                            viewModel.permissions.openAppSettings()
+                        }
+                    },
                     onRetry: { viewModel.refreshPermissionAndStart() }
                 )
             } else {

@@ -54,8 +54,8 @@ struct FilmPickerView: View {
         .sheet(isPresented: $viewModel.showPhotoPermissionFallback) {
             PermissionFallbackView(
                 kind: .photoLibraryAdd,
-                isRestricted: viewModel.permissions.photoAddState == .restricted,
-                onOpenSettings: { viewModel.permissions.openAppSettings() },
+                state: viewModel.permissions.photoAddState,
+                onPrimaryAction: { viewModel.permissions.openAppSettings() },
                 onRetry: {
                     viewModel.permissions.refresh()
                     if viewModel.permissions.photoAddState.isGranted {

@@ -19,6 +19,10 @@ enum PermissionState: Equatable {
         self == .denied || self == .restricted
     }
 
+    var needsUserPrompt: Bool {
+        self == .notDetermined
+    }
+
     static func from(avStatus: AVAuthorizationStatus) -> PermissionState {
         switch avStatus {
         case .notDetermined: return .notDetermined

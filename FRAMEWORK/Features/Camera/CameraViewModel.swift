@@ -64,8 +64,9 @@ final class CameraViewModel: ObservableObject {
     }
 
     func onAppear() {
-        Task {
-            await requestOrStartCamera()
+        permissions.refresh()
+        if permissions.cameraState.isGranted {
+            cameraService.start()
         }
     }
 
@@ -73,19 +74,20 @@ final class CameraViewModel: ObservableObject {
         permissions.refresh()
         if permissions.cameraState.isGranted {
             cameraService.start()
-        } else if permissions.cameraState == .notDetermined {
-            Task {
-                await requestOrStartCamera()
-            }
+        } else {
+            cameraService.stop()
         }
     }
 
-    private func requestOrStartCamera() async {
-        let state = await permissions.requestCameraAccess()
-        if state.isGranted {
-            cameraService.start()
-        } else {
-            cameraService.stop()
+    /// Explicitly triggered only by user action (never called automatically during init or launch).
+    func requestCameraPermissionFromUserAction() {
+        Task {
+            let state = await permissions.requestCameraAccess()
+            if state.isGranted {
+                cameraService.start()
+            } else {
+                cameraService.stop()
+            }
         }
     }
 
