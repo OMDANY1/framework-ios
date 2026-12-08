@@ -10,6 +10,7 @@ jobs:
   build-and-test:
     name: Build & Test iOS Simulator
     runs-on: macos-latest
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -79,6 +80,7 @@ jobs:
 
       - name: Run unit tests (FRAMEWORKTests)
         working-directory: ${{ steps.locate.outputs.dir }}
+        timeout-minutes: 10
         run: |
           set -o pipefail
           xcrun simctl list devices available -j > /tmp/sims.json
@@ -100,12 +102,17 @@ jobs:
             exit 1
           }
           echo "Selected iOS Simulator UDID: $SIM_UDID"
+          xcrun simctl boot "$SIM_UDID" || true
+          xcrun simctl bootstatus "$SIM_UDID" -b
+          rm -rf TestResults.xcresult
           xcodebuild test \
             -project FRAMEWORK.xcodeproj \
             -scheme FRAMEWORK \
             -configuration Debug \
             -destination "id=$SIM_UDID" \
             -only-testing:FRAMEWORKTests \
+            -parallel-testing-enabled NO \
+            -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -117,4 +124,12 @@ jobs:
         with:
           name: ios-build-logs
           path: ${{ runner.temp }}/build-logs/
+          if-no-files-found: warn
+
+      - name: Upload TestResults.xcresult
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestResults-xcresult
+          path: ${{ steps.locate.outputs.dir }}/TestResults.xcresult
           if-no-files-found: warn
