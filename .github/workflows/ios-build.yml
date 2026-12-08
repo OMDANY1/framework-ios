@@ -1,0 +1,114 @@
+name: iOS Build & Unit Tests (FRAMEWORK)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test iOS Simulator
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select newest available Xcode
+        run: |
+          BEST_XCODE=$(python3 - <<'PY'
+          import glob, plistlib, os
+          def ver_tuple(v):
+              return tuple(int(p) for p in v.split('.') if p.isdigit())
+          candidates = []
+          for app in glob.glob('/Applications/Xcode*.app'):
+              plist = os.path.join(app, 'Contents', 'Info.plist')
+              if os.path.exists(plist):
+                  with open(plist, 'rb') as f:
+                      info = plistlib.load(f)
+                  ver = info.get('CFBundleShortVersionString', '0')
+                  candidates.append((ver_tuple(ver), ver, app))
+          candidates.sort()
+          assert candidates, "No Xcode installation found in /Applications"
+          print(candidates[-1][2])
+          PY
+          )
+          echo "Selecting newest Xcode: $BEST_XCODE"
+          sudo xcode-select -s "$BEST_XCODE"
+          xcodebuild -version
+
+      - name: Locate FRAMEWORK project directory
+        id: locate
+        run: |
+          if [ -f "project.yml" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "FRAMEWORK/project.yml" ]; then
+            echo "dir=FRAMEWORK" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: Could not find FRAMEWORK project.yml"
+            exit 1
+          fi
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project from project.yml
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/build-logs"
+          xcodegen generate 2>&1 | tee "$RUNNER_TEMP/build-logs/xcodegen.log"
+
+      - name: Build for iOS Simulator (generic destination, unsigned)
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project FRAMEWORK.xcodeproj \
+            -scheme FRAMEWORK \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee "$RUNNER_TEMP/build-logs/xcodebuild-build.log"
+
+      - name: Run unit tests (FRAMEWORKTests)
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          set -o pipefail
+          SIM_UDID=$(xcrun simctl list devices available -j | python3 - <<'PY'
+          import json, sys
+          data = json.load(sys.stdin).get('devices', {})
+          ios_runtimes = sorted([k for k in data if 'iOS' in k], reverse=True)
+          for rt in ios_runtimes:
+              iphones = [d for d in data[rt] if d.get('isAvailable') and 'iPhone' in d.get('name', '')]
+              if iphones:
+                  print(iphones[-1]['udid'])
+                  sys.exit(0)
+          sys.exit(1)
+          PY
+          )
+          echo "Selected iOS Simulator UDID: $SIM_UDID"
+          xcodebuild test \
+            -project FRAMEWORK.xcodeproj \
+            -scheme FRAMEWORK \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIM_UDID" \
+            -only-testing:FRAMEWORKTests \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee "$RUNNER_TEMP/build-logs/xcodebuild-test.log"
+
+      - name: Upload build & test logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs
+          path: ${{ runner.temp }}/build-logs/
+          if-no-files-found: warn
