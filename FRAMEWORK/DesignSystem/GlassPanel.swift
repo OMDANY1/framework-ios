@@ -43,27 +43,27 @@ enum GlassRenderPath: Equatable {
 struct GlassPanelContainer<Content: View>: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let spacing: CGFloat
-    @ViewBuilder let content: () -> Content
+    let content: Content
 
     init(spacing: CGFloat = 12, @ViewBuilder content: () -> Content) {
         self.spacing = spacing
-        self.content = content
+        self.content = content()
     }
 
     var body: some View {
         if reduceTransparency {
-            content()
+            content
         } else {
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 GlassEffectContainer(spacing: spacing) {
-                    content()
+                    content
                 }
             } else {
-                content()
+                content
             }
             #else
-            content()
+            content
             #endif
         }
     }
