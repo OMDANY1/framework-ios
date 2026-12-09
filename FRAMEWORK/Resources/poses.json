@@ -1,0 +1,2735 @@
+{
+  "version": 1,
+  "poses": [
+    {
+      "id": "her-sunlit-turn",
+      "name": "Sunlit Turn",
+      "category": "Her",
+      "tags": [
+        "Standing"
+      ],
+      "hint": "Angle shoulders 30° off-axis and glance softly back toward the lens.",
+      "joints": {
+        "nose": {
+          "x": 0.4753,
+          "y": 0.1856
+        },
+        "leftEye": {
+          "x": 0.4994,
+          "y": 0.1701
+        },
+        "rightEye": {
+          "x": 0.4616,
+          "y": 0.1701
+        },
+        "leftEar": {
+          "x": 0.5267,
+          "y": 0.1804
+        },
+        "rightEar": {
+          "x": 0.4542,
+          "y": 0.1804
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.2346
+        },
+        "leftShoulder": {
+          "x": 0.5774,
+          "y": 0.2363
+        },
+        "rightShoulder": {
+          "x": 0.4226,
+          "y": 0.2638
+        },
+        "leftElbow": {
+          "x": 0.629,
+          "y": 0.3567
+        },
+        "rightElbow": {
+          "x": 0.3796,
+          "y": 0.4014
+        },
+        "leftWrist": {
+          "x": 0.586,
+          "y": 0.4513
+        },
+        "rightWrist": {
+          "x": 0.3968,
+          "y": 0.5218
+        },
+        "root": {
+          "x": 0.5129,
+          "y": 0.4926
+        },
+        "leftHip": {
+          "x": 0.5796,
+          "y": 0.5029
+        },
+        "rightHip": {
+          "x": 0.4463,
+          "y": 0.4823
+        },
+        "leftKnee": {
+          "x": 0.5968,
+          "y": 0.6921
+        },
+        "rightKnee": {
+          "x": 0.4119,
+          "y": 0.6629
+        },
+        "leftAnkle": {
+          "x": 0.6139,
+          "y": 0.8727
+        },
+        "rightAnkle": {
+          "x": 0.4291,
+          "y": 0.8435
+        }
+      }
+    },
+    {
+      "id": "her-cafe-rest",
+      "name": "Café Rest",
+      "category": "Her",
+      "tags": [
+        "Sitting"
+      ],
+      "hint": "Rest one elbow lightly forward and keep shoulders loose and unhurried.",
+      "joints": {
+        "nose": {
+          "x": 0.5013,
+          "y": 0.2676
+        },
+        "leftEye": {
+          "x": 0.5216,
+          "y": 0.2528
+        },
+        "rightEye": {
+          "x": 0.4855,
+          "y": 0.2528
+        },
+        "leftEar": {
+          "x": 0.5441,
+          "y": 0.2626
+        },
+        "rightEar": {
+          "x": 0.4715,
+          "y": 0.2626
+        },
+        "neck": {
+          "x": 0.49,
+          "y": 0.3102
+        },
+        "leftShoulder": {
+          "x": 0.572,
+          "y": 0.3373
+        },
+        "rightShoulder": {
+          "x": 0.408,
+          "y": 0.3127
+        },
+        "leftElbow": {
+          "x": 0.6294,
+          "y": 0.4603
+        },
+        "rightElbow": {
+          "x": 0.3588,
+          "y": 0.4521
+        },
+        "leftWrist": {
+          "x": 0.572,
+          "y": 0.3701
+        },
+        "rightWrist": {
+          "x": 0.3998,
+          "y": 0.5013
+        },
+        "root": {
+          "x": 0.4654,
+          "y": 0.5316
+        },
+        "leftHip": {
+          "x": 0.531,
+          "y": 0.5316
+        },
+        "rightHip": {
+          "x": 0.3998,
+          "y": 0.5316
+        },
+        "leftKnee": {
+          "x": 0.6294,
+          "y": 0.6382
+        },
+        "rightKnee": {
+          "x": 0.4326,
+          "y": 0.6628
+        },
+        "leftAnkle": {
+          "x": 0.6458,
+          "y": 0.8268
+        },
+        "rightAnkle": {
+          "x": 0.4572,
+          "y": 0.8432
+        }
+      }
+    },
+    {
+      "id": "her-mid-stride",
+      "name": "Mid-Stride",
+      "category": "Her",
+      "tags": [
+        "Walking"
+      ],
+      "hint": "Take a slow step forward and let the trailing arm swing naturally.",
+      "joints": {
+        "nose": {
+          "x": 0.5151,
+          "y": 0.1856
+        },
+        "leftEye": {
+          "x": 0.5311,
+          "y": 0.1701
+        },
+        "rightEye": {
+          "x": 0.4933,
+          "y": 0.1701
+        },
+        "leftEar": {
+          "x": 0.5445,
+          "y": 0.1804
+        },
+        "rightEar": {
+          "x": 0.469,
+          "y": 0.1804
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.2346
+        },
+        "leftShoulder": {
+          "x": 0.5817,
+          "y": 0.2398
+        },
+        "rightShoulder": {
+          "x": 0.4183,
+          "y": 0.2604
+        },
+        "leftElbow": {
+          "x": 0.6505,
+          "y": 0.3688
+        },
+        "rightElbow": {
+          "x": 0.3409,
+          "y": 0.3808
+        },
+        "leftWrist": {
+          "x": 0.7021,
+          "y": 0.472
+        },
+        "rightWrist": {
+          "x": 0.3753,
+          "y": 0.484
+        },
+        "root": {
+          "x": 0.4914,
+          "y": 0.4926
+        },
+        "leftHip": {
+          "x": 0.5559,
+          "y": 0.4926
+        },
+        "rightHip": {
+          "x": 0.4269,
+          "y": 0.4926
+        },
+        "leftKnee": {
+          "x": 0.6247,
+          "y": 0.6732
+        },
+        "rightKnee": {
+          "x": 0.3667,
+          "y": 0.6646
+        },
+        "leftAnkle": {
+          "x": 0.6677,
+          "y": 0.8452
+        },
+        "rightAnkle": {
+          "x": 0.3151,
+          "y": 0.8366
+        }
+      }
+    },
+    {
+      "id": "her-collar-frame",
+      "name": "Collar Frame",
+      "category": "Her",
+      "tags": [
+        "Close-ups"
+      ],
+      "hint": "Lift one hand gently near the collarbone and tilt the head slightly.",
+      "joints": {
+        "nose": {
+          "x": 0.4834,
+          "y": 0.1978
+        },
+        "leftEye": {
+          "x": 0.5087,
+          "y": 0.1748
+        },
+        "rightEye": {
+          "x": 0.4524,
+          "y": 0.1748
+        },
+        "leftEar": {
+          "x": 0.5323,
+          "y": 0.1902
+        },
+        "rightEar": {
+          "x": 0.4181,
+          "y": 0.1902
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.2708
+        },
+        "leftShoulder": {
+          "x": 0.6344,
+          "y": 0.2759
+        },
+        "rightShoulder": {
+          "x": 0.3656,
+          "y": 0.3118
+        },
+        "leftElbow": {
+          "x": 0.7496,
+          "y": 0.4807
+        },
+        "rightElbow": {
+          "x": 0.276,
+          "y": 0.5422
+        },
+        "leftWrist": {
+          "x": 0.6088,
+          "y": 0.3527
+        },
+        "rightWrist": {
+          "x": 0.3016,
+          "y": 0.7086
+        },
+        "root": {
+          "x": 0.5,
+          "y": 0.642
+        },
+        "leftHip": {
+          "x": 0.6024,
+          "y": 0.642
+        },
+        "rightHip": {
+          "x": 0.3976,
+          "y": 0.642
+        },
+        "leftKnee": {
+          "x": 0.628,
+          "y": 0.8724
+        },
+        "rightKnee": {
+          "x": 0.372,
+          "y": 0.8724
+        },
+        "leftAnkle": {
+          "x": 0.6408,
+          "y": 0.98
+        },
+        "rightAnkle": {
+          "x": 0.3592,
+          "y": 0.98
+        }
+      }
+    },
+    {
+      "id": "her-archway-lean",
+      "name": "Archway Lean",
+      "category": "Her",
+      "tags": [
+        "Standing"
+      ],
+      "hint": "Rest one shoulder against a wall and cross the front ankle lightly.",
+      "joints": {
+        "nose": {
+          "x": 0.4953,
+          "y": 0.1856
+        },
+        "leftEye": {
+          "x": 0.5175,
+          "y": 0.1701
+        },
+        "rightEye": {
+          "x": 0.4797,
+          "y": 0.1701
+        },
+        "leftEar": {
+          "x": 0.5424,
+          "y": 0.1804
+        },
+        "rightEar": {
+          "x": 0.4675,
+          "y": 0.1804
+        },
+        "neck": {
+          "x": 0.52,
+          "y": 0.2346
+        },
+        "leftShoulder": {
+          "x": 0.6017,
+          "y": 0.269
+        },
+        "rightShoulder": {
+          "x": 0.4383,
+          "y": 0.2312
+        },
+        "leftElbow": {
+          "x": 0.6533,
+          "y": 0.398
+        },
+        "rightElbow": {
+          "x": 0.3695,
+          "y": 0.343
+        },
+        "leftWrist": {
+          "x": 0.6275,
+          "y": 0.5184
+        },
+        "rightWrist": {
+          "x": 0.4211,
+          "y": 0.4204
+        },
+        "root": {
+          "x": 0.477,
+          "y": 0.4926
+        },
+        "leftHip": {
+          "x": 0.5437,
+          "y": 0.4788
+        },
+        "rightHip": {
+          "x": 0.4104,
+          "y": 0.5064
+        },
+        "leftKnee": {
+          "x": 0.5523,
+          "y": 0.668
+        },
+        "rightKnee": {
+          "x": 0.4362,
+          "y": 0.687
+        },
+        "leftAnkle": {
+          "x": 0.5523,
+          "y": 0.8486
+        },
+        "rightAnkle": {
+          "x": 0.4792,
+          "y": 0.8676
+        }
+      }
+    },
+    {
+      "id": "her-step-perch",
+      "name": "Step Perch",
+      "category": "Her",
+      "tags": [
+        "Sitting"
+      ],
+      "hint": "Perch on a low step with one knee raised higher for diagonal balance.",
+      "joints": {
+        "nose": {
+          "x": 0.5154,
+          "y": 0.2835
+        },
+        "leftEye": {
+          "x": 0.5321,
+          "y": 0.2687
+        },
+        "rightEye": {
+          "x": 0.496,
+          "y": 0.2687
+        },
+        "leftEar": {
+          "x": 0.5483,
+          "y": 0.2785
+        },
+        "rightEar": {
+          "x": 0.4746,
+          "y": 0.2785
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.3302
+        },
+        "leftShoulder": {
+          "x": 0.5799,
+          "y": 0.3368
+        },
+        "rightShoulder": {
+          "x": 0.4201,
+          "y": 0.3532
+        },
+        "leftElbow": {
+          "x": 0.6455,
+          "y": 0.4598
+        },
+        "rightElbow": {
+          "x": 0.3545,
+          "y": 0.4844
+        },
+        "leftWrist": {
+          "x": 0.621,
+          "y": 0.5336
+        },
+        "rightWrist": {
+          "x": 0.3381,
+          "y": 0.5828
+        },
+        "root": {
+          "x": 0.5082,
+          "y": 0.5434
+        },
+        "leftHip": {
+          "x": 0.5738,
+          "y": 0.5434
+        },
+        "rightHip": {
+          "x": 0.4426,
+          "y": 0.5434
+        },
+        "leftKnee": {
+          "x": 0.6312,
+          "y": 0.5926
+        },
+        "rightKnee": {
+          "x": 0.377,
+          "y": 0.6746
+        },
+        "leftAnkle": {
+          "x": 0.6148,
+          "y": 0.7648
+        },
+        "rightAnkle": {
+          "x": 0.4098,
+          "y": 0.8386
+        }
+      }
+    },
+    {
+      "id": "her-wind-sweep",
+      "name": "Wind Sweep",
+      "category": "Her",
+      "tags": [
+        "Close-ups",
+        "Standing"
+      ],
+      "hint": "Raise one hand lightly near the temple while keeping the elbow soft.",
+      "joints": {
+        "nose": {
+          "x": 0.5105,
+          "y": 0.1957
+        },
+        "leftEye": {
+          "x": 0.5419,
+          "y": 0.1734
+        },
+        "rightEye": {
+          "x": 0.4874,
+          "y": 0.1734
+        },
+        "leftEar": {
+          "x": 0.5769,
+          "y": 0.1883
+        },
+        "rightEar": {
+          "x": 0.468,
+          "y": 0.1883
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.2664
+        },
+        "leftShoulder": {
+          "x": 0.624,
+          "y": 0.311
+        },
+        "rightShoulder": {
+          "x": 0.376,
+          "y": 0.2664
+        },
+        "leftElbow": {
+          "x": 0.7852,
+          "y": 0.3358
+        },
+        "rightElbow": {
+          "x": 0.3016,
+          "y": 0.4772
+        },
+        "leftWrist": {
+          "x": 0.6612,
+          "y": 0.2366
+        },
+        "rightWrist": {
+          "x": 0.3264,
+          "y": 0.6384
+        },
+        "root": {
+          "x": 0.5,
+          "y": 0.626
+        },
+        "leftHip": {
+          "x": 0.5992,
+          "y": 0.626
+        },
+        "rightHip": {
+          "x": 0.4008,
+          "y": 0.626
+        },
+        "leftKnee": {
+          "x": 0.624,
+          "y": 0.8492
+        },
+        "rightKnee": {
+          "x": 0.376,
+          "y": 0.8492
+        },
+        "leftAnkle": {
+          "x": 0.6364,
+          "y": 0.98
+        },
+        "rightAnkle": {
+          "x": 0.3636,
+          "y": 0.98
+        }
+      }
+    },
+    {
+      "id": "her-corner-drift",
+      "name": "Corner Drift",
+      "category": "Her",
+      "tags": [
+        "Walking"
+      ],
+      "hint": "Walk diagonally across the frame and look gently back over the near shoulder.",
+      "joints": {
+        "nose": {
+          "x": 0.4545,
+          "y": 0.1951
+        },
+        "leftEye": {
+          "x": 0.4788,
+          "y": 0.1797
+        },
+        "rightEye": {
+          "x": 0.4414,
+          "y": 0.1797
+        },
+        "leftEar": {
+          "x": 0.5063,
+          "y": 0.19
+        },
+        "rightEar": {
+          "x": 0.4353,
+          "y": 0.19
+        },
+        "neck": {
+          "x": 0.48,
+          "y": 0.2435
+        },
+        "leftShoulder": {
+          "x": 0.5544,
+          "y": 0.246
+        },
+        "rightShoulder": {
+          "x": 0.4056,
+          "y": 0.2716
+        },
+        "leftElbow": {
+          "x": 0.5969,
+          "y": 0.3821
+        },
+        "rightElbow": {
+          "x": 0.3461,
+          "y": 0.3991
+        },
+        "leftWrist": {
+          "x": 0.6309,
+          "y": 0.4925
+        },
+        "rightWrist": {
+          "x": 0.2951,
+          "y": 0.484
+        },
+        "root": {
+          "x": 0.497,
+          "y": 0.4985
+        },
+        "leftHip": {
+          "x": 0.5586,
+          "y": 0.4985
+        },
+        "rightHip": {
+          "x": 0.4354,
+          "y": 0.4985
+        },
+        "leftKnee": {
+          "x": 0.6351,
+          "y": 0.6685
+        },
+        "rightKnee": {
+          "x": 0.3929,
+          "y": 0.6855
+        },
+        "leftAnkle": {
+          "x": 0.6861,
+          "y": 0.83
+        },
+        "rightAnkle": {
+          "x": 0.3419,
+          "y": 0.8555
+        }
+      }
+    },
+    {
+      "id": "him-pocket-stance",
+      "name": "Pocket Stance",
+      "category": "Him",
+      "tags": [
+        "Standing"
+      ],
+      "hint": "Shift weight onto the back leg and tuck thumbs loosely at the waist.",
+      "joints": {
+        "nose": {
+          "x": 0.5033,
+          "y": 0.1766
+        },
+        "leftEye": {
+          "x": 0.5212,
+          "y": 0.1608
+        },
+        "rightEye": {
+          "x": 0.4825,
+          "y": 0.1608
+        },
+        "leftEar": {
+          "x": 0.5386,
+          "y": 0.1714
+        },
+        "rightEar": {
+          "x": 0.4595,
+          "y": 0.1714
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.2268
+        },
+        "leftShoulder": {
+          "x": 0.6078,
+          "y": 0.2532
+        },
+        "rightShoulder": {
+          "x": 0.3922,
+          "y": 0.2321
+        },
+        "leftElbow": {
+          "x": 0.687,
+          "y": 0.394
+        },
+        "rightElbow": {
+          "x": 0.313,
+          "y": 0.3729
+        },
+        "leftWrist": {
+          "x": 0.6166,
+          "y": 0.4996
+        },
+        "rightWrist": {
+          "x": 0.3834,
+          "y": 0.4785
+        },
+        "root": {
+          "x": 0.5132,
+          "y": 0.4996
+        },
+        "leftHip": {
+          "x": 0.5902,
+          "y": 0.4908
+        },
+        "rightHip": {
+          "x": 0.4362,
+          "y": 0.5084
+        },
+        "leftKnee": {
+          "x": 0.6254,
+          "y": 0.6844
+        },
+        "rightKnee": {
+          "x": 0.4186,
+          "y": 0.702
+        },
+        "leftAnkle": {
+          "x": 0.643,
+          "y": 0.8692
+        },
+        "rightAnkle": {
+          "x": 0.4098,
+          "y": 0.8868
+        }
+      }
+    },
+    {
+      "id": "him-bench-angle",
+      "name": "Bench Angle",
+      "category": "Him",
+      "tags": [
+        "Sitting"
+      ],
+      "hint": "Lean forward slightly with forearms resting calmly over the knees.",
+      "joints": {
+        "nose": {
+          "x": 0.4979,
+          "y": 0.2871
+        },
+        "leftEye": {
+          "x": 0.5173,
+          "y": 0.272
+        },
+        "rightEye": {
+          "x": 0.4803,
+          "y": 0.272
+        },
+        "leftEar": {
+          "x": 0.5386,
+          "y": 0.2821
+        },
+        "rightEar": {
+          "x": 0.4625,
+          "y": 0.2821
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.3224
+        },
+        "leftShoulder": {
+          "x": 0.6008,
+          "y": 0.3333
+        },
+        "rightShoulder": {
+          "x": 0.3992,
+          "y": 0.3417
+        },
+        "leftElbow": {
+          "x": 0.6428,
+          "y": 0.4677
+        },
+        "rightElbow": {
+          "x": 0.3572,
+          "y": 0.4761
+        },
+        "leftWrist": {
+          "x": 0.5756,
+          "y": 0.5181
+        },
+        "rightWrist": {
+          "x": 0.4244,
+          "y": 0.5265
+        },
+        "root": {
+          "x": 0.5,
+          "y": 0.5324
+        },
+        "leftHip": {
+          "x": 0.5735,
+          "y": 0.5324
+        },
+        "rightHip": {
+          "x": 0.4265,
+          "y": 0.5324
+        },
+        "leftKnee": {
+          "x": 0.6575,
+          "y": 0.6332
+        },
+        "rightKnee": {
+          "x": 0.3425,
+          "y": 0.6332
+        },
+        "leftAnkle": {
+          "x": 0.6407,
+          "y": 0.8348
+        },
+        "rightAnkle": {
+          "x": 0.3593,
+          "y": 0.8348
+        }
+      }
+    },
+    {
+      "id": "him-avenue-pace",
+      "name": "Avenue Pace",
+      "category": "Him",
+      "tags": [
+        "Walking"
+      ],
+      "hint": "Keep an unhurried stride with shoulders square and chin level.",
+      "joints": {
+        "nose": {
+          "x": 0.5,
+          "y": 0.1766
+        },
+        "leftEye": {
+          "x": 0.5213,
+          "y": 0.1608
+        },
+        "rightEye": {
+          "x": 0.4826,
+          "y": 0.1608
+        },
+        "leftEar": {
+          "x": 0.5449,
+          "y": 0.1714
+        },
+        "rightEar": {
+          "x": 0.4664,
+          "y": 0.1714
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.2268
+        },
+        "leftShoulder": {
+          "x": 0.6034,
+          "y": 0.2338
+        },
+        "rightShoulder": {
+          "x": 0.3966,
+          "y": 0.2514
+        },
+        "leftElbow": {
+          "x": 0.6738,
+          "y": 0.3746
+        },
+        "rightElbow": {
+          "x": 0.3174,
+          "y": 0.3834
+        },
+        "leftWrist": {
+          "x": 0.709,
+          "y": 0.489
+        },
+        "rightWrist": {
+          "x": 0.3614,
+          "y": 0.489
+        },
+        "root": {
+          "x": 0.5,
+          "y": 0.4908
+        },
+        "leftHip": {
+          "x": 0.5748,
+          "y": 0.4908
+        },
+        "rightHip": {
+          "x": 0.4252,
+          "y": 0.4908
+        },
+        "leftKnee": {
+          "x": 0.6452,
+          "y": 0.6756
+        },
+        "rightKnee": {
+          "x": 0.3636,
+          "y": 0.6756
+        },
+        "leftAnkle": {
+          "x": 0.6892,
+          "y": 0.8516
+        },
+        "rightAnkle": {
+          "x": 0.3196,
+          "y": 0.8516
+        }
+      }
+    },
+    {
+      "id": "him-quiet-profile",
+      "name": "Quiet Profile",
+      "category": "Him",
+      "tags": [
+        "Close-ups"
+      ],
+      "hint": "Turn the torso 45° away and hold a calm, relaxed gaze.",
+      "joints": {
+        "nose": {
+          "x": 0.4642,
+          "y": 0.1889
+        },
+        "leftEye": {
+          "x": 0.5,
+          "y": 0.1655
+        },
+        "rightEye": {
+          "x": 0.4428,
+          "y": 0.1655
+        },
+        "leftEar": {
+          "x": 0.5403,
+          "y": 0.1811
+        },
+        "rightEar": {
+          "x": 0.4298,
+          "y": 0.1811
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.263
+        },
+        "leftShoulder": {
+          "x": 0.6365,
+          "y": 0.302
+        },
+        "rightShoulder": {
+          "x": 0.3635,
+          "y": 0.2708
+        },
+        "leftElbow": {
+          "x": 0.7015,
+          "y": 0.523
+        },
+        "rightElbow": {
+          "x": 0.2985,
+          "y": 0.4918
+        },
+        "leftWrist": {
+          "x": 0.6885,
+          "y": 0.705
+        },
+        "rightWrist": {
+          "x": 0.3115,
+          "y": 0.6738
+        },
+        "root": {
+          "x": 0.5,
+          "y": 0.653
+        },
+        "leftHip": {
+          "x": 0.6073,
+          "y": 0.653
+        },
+        "rightHip": {
+          "x": 0.3927,
+          "y": 0.653
+        },
+        "leftKnee": {
+          "x": 0.6333,
+          "y": 0.887
+        },
+        "rightKnee": {
+          "x": 0.3667,
+          "y": 0.887
+        },
+        "leftAnkle": {
+          "x": 0.6463,
+          "y": 0.98
+        },
+        "rightAnkle": {
+          "x": 0.3538,
+          "y": 0.98
+        }
+      }
+    },
+    {
+      "id": "him-railing-rest",
+      "name": "Railing Rest",
+      "category": "Him",
+      "tags": [
+        "Standing"
+      ],
+      "hint": "Lean lightly against a ledge with arms folded comfortably across the chest.",
+      "joints": {
+        "nose": {
+          "x": 0.5023,
+          "y": 0.1766
+        },
+        "leftEye": {
+          "x": 0.5192,
+          "y": 0.1608
+        },
+        "rightEye": {
+          "x": 0.4805,
+          "y": 0.1608
+        },
+        "leftEar": {
+          "x": 0.5342,
+          "y": 0.1714
+        },
+        "rightEar": {
+          "x": 0.4563,
+          "y": 0.1714
+        },
+        "neck": {
+          "x": 0.51,
+          "y": 0.2268
+        },
+        "leftShoulder": {
+          "x": 0.6156,
+          "y": 0.2268
+        },
+        "rightShoulder": {
+          "x": 0.4044,
+          "y": 0.2585
+        },
+        "leftElbow": {
+          "x": 0.6684,
+          "y": 0.35
+        },
+        "rightElbow": {
+          "x": 0.3516,
+          "y": 0.3905
+        },
+        "leftWrist": {
+          "x": 0.5188,
+          "y": 0.3588
+        },
+        "rightWrist": {
+          "x": 0.5012,
+          "y": 0.3817
+        },
+        "root": {
+          "x": 0.4748,
+          "y": 0.4908
+        },
+        "leftHip": {
+          "x": 0.5518,
+          "y": 0.4908
+        },
+        "rightHip": {
+          "x": 0.3978,
+          "y": 0.4908
+        },
+        "leftKnee": {
+          "x": 0.5782,
+          "y": 0.6844
+        },
+        "rightKnee": {
+          "x": 0.389,
+          "y": 0.6844
+        },
+        "leftAnkle": {
+          "x": 0.5694,
+          "y": 0.8692
+        },
+        "rightAnkle": {
+          "x": 0.4418,
+          "y": 0.8604
+        }
+      }
+    },
+    {
+      "id": "him-low-curb",
+      "name": "Low Curb",
+      "category": "Him",
+      "tags": [
+        "Sitting"
+      ],
+      "hint": "Extend one leg out forward and drape the opposite arm over the bent knee.",
+      "joints": {
+        "nose": {
+          "x": 0.5037,
+          "y": 0.2845
+        },
+        "leftEye": {
+          "x": 0.5198,
+          "y": 0.2694
+        },
+        "rightEye": {
+          "x": 0.4829,
+          "y": 0.2694
+        },
+        "leftEar": {
+          "x": 0.5341,
+          "y": 0.2795
+        },
+        "rightEar": {
+          "x": 0.4598,
+          "y": 0.2795
+        },
+        "neck": {
+          "x": 0.49,
+          "y": 0.3324
+        },
+        "leftShoulder": {
+          "x": 0.5887,
+          "y": 0.3593
+        },
+        "rightShoulder": {
+          "x": 0.3913,
+          "y": 0.3358
+        },
+        "leftElbow": {
+          "x": 0.6643,
+          "y": 0.4769
+        },
+        "rightElbow": {
+          "x": 0.3325,
+          "y": 0.4702
+        },
+        "leftWrist": {
+          "x": 0.6979,
+          "y": 0.5441
+        },
+        "rightWrist": {
+          "x": 0.2989,
+          "y": 0.571
+        },
+        "root": {
+          "x": 0.4732,
+          "y": 0.5508
+        },
+        "leftHip": {
+          "x": 0.5467,
+          "y": 0.5508
+        },
+        "rightHip": {
+          "x": 0.3997,
+          "y": 0.5508
+        },
+        "leftKnee": {
+          "x": 0.6391,
+          "y": 0.618
+        },
+        "rightKnee": {
+          "x": 0.3241,
+          "y": 0.702
+        },
+        "leftAnkle": {
+          "x": 0.6223,
+          "y": 0.7944
+        },
+        "rightAnkle": {
+          "x": 0.2653,
+          "y": 0.8616
+        }
+      }
+    },
+    {
+      "id": "him-cuff-adjust",
+      "name": "Cuff Adjust",
+      "category": "Him",
+      "tags": [
+        "Close-ups",
+        "Standing"
+      ],
+      "hint": "Reach across to adjust the opposite cuff and drop the near shoulder.",
+      "joints": {
+        "nose": {
+          "x": 0.5046,
+          "y": 0.1857
+        },
+        "leftEye": {
+          "x": 0.5353,
+          "y": 0.1634
+        },
+        "rightEye": {
+          "x": 0.4808,
+          "y": 0.1634
+        },
+        "leftEar": {
+          "x": 0.5694,
+          "y": 0.1783
+        },
+        "rightEar": {
+          "x": 0.4597,
+          "y": 0.1783
+        },
+        "neck": {
+          "x": 0.5,
+          "y": 0.2564
+        },
+        "leftShoulder": {
+          "x": 0.6488,
+          "y": 0.2601
+        },
+        "rightShoulder": {
+          "x": 0.3512,
+          "y": 0.2973
+        },
+        "leftElbow": {
+          "x": 0.748,
+          "y": 0.4709
+        },
+        "rightElbow": {
+          "x": 0.2396,
+          "y": 0.4957
+        },
+        "leftWrist": {
+          "x": 0.624,
+          "y": 0.5453
+        },
+        "rightWrist": {
+          "x": 0.3636,
+          "y": 0.5949
+        },
+        "root": {
+          "x": 0.5,
+          "y": 0.6284
+        },
+        "leftHip": {
+          "x": 0.6054,
+          "y": 0.6284
+        },
+        "rightHip": {
+          "x": 0.3946,
+          "y": 0.6284
+        },
+        "leftKnee": {
+          "x": 0.6302,
+          "y": 0.8516
+        },
+        "rightKnee": {
+          "x": 0.3698,
+          "y": 0.8516
+        },
+        "leftAnkle": {
+          "x": 0.6426,
+          "y": 0.98
+        },
+        "rightAnkle": {
+          "x": 0.3574,
+          "y": 0.98
+        }
+      }
+    },
+    {
+      "id": "him-crosswalk-step",
+      "name": "Crosswalk Step",
+      "category": "Him",
+      "tags": [
+        "Walking"
+      ],
+      "hint": "Step through the frame with one hand in a pocket and gaze just past the lens.",
+      "joints": {
+        "nose": {
+          "x": 0.5074,
+          "y": 0.1861
+        },
+        "leftEye": {
+          "x": 0.5227,
+          "y": 0.1704
+        },
+        "rightEye": {
+          "x": 0.4844,
+          "y": 0.1704
+        },
+        "leftEar": {
+          "x": 0.5338,
+          "y": 0.1809
+        },
+        "rightEar": {
+          "x": 0.4587,
+          "y": 0.1809
+        },
+        "neck": {
+          "x": 0.49,
+          "y": 0.2357
+        },
+        "leftShoulder": {
+          "x": 0.5879,
+          "y": 0.2601
+        },
+        "rightShoulder": {
+          "x": 0.3921,
+          "y": 0.2427
+        },
+        "leftElbow": {
+          "x": 0.6488,
+          "y": 0.3993
+        },
+        "rightElbow": {
+          "x": 0.3051,
+          "y": 0.3732
+        },
+        "leftWrist": {
+          "x": 0.5966,
+          "y": 0.5037
+        },
+        "rightWrist": {
+          "x": 0.2616,
+          "y": 0.4776
+        },
+        "root": {
+          "x": 0.4987,
+          "y": 0.4967
+        },
+        "leftHip": {
+          "x": 0.5726,
+          "y": 0.4967
+        },
+        "rightHip": {
+          "x": 0.4247,
+          "y": 0.4967
+        },
+        "leftKnee": {
+          "x": 0.651,
+          "y": 0.6707
+        },
+        "rightKnee": {
+          "x": 0.3725,
+          "y": 0.6794
+        },
+        "leftAnkle": {
+          "x": 0.7031,
+          "y": 0.8447
+        },
+        "rightAnkle": {
+          "x": 0.3203,
+          "y": 0.8534
+        }
+      }
+    },
+    {
+      "id": "couples-shoulder-lean",
+      "name": "Shoulder Lean",
+      "category": "Couples",
+      "tags": [
+        "Standing"
+      ],
+      "hint": "Stand close side by side and rest one head gently toward the shoulder.",
+      "joints": {
+        "nose": {
+          "x": 0.41,
+          "y": 0.1845
+        },
+        "leftEye": {
+          "x": 0.4252,
+          "y": 0.1694
+        },
+        "rightEye": {
+          "x": 0.3882,
+          "y": 0.1694
+        },
+        "leftEar": {
+          "x": 0.4371,
+          "y": 0.1795
+        },
+        "rightEar": {
+          "x": 0.364,
+          "y": 0.1795
+        },
+        "neck": {
+          "x": 0.39,
+          "y": 0.2324
+        },
+        "leftShoulder": {
+          "x": 0.4845,
+          "y": 0.2542
+        },
+        "rightShoulder": {
+          "x": 0.2955,
+          "y": 0.2408
+        },
+        "leftElbow": {
+          "x": 0.5517,
+          "y": 0.3802
+        },
+        "rightElbow": {
+          "x": 0.2367,
+          "y": 0.3752
+        },
+        "leftWrist": {
+          "x": 0.6021,
+          "y": 0.4558
+        },
+        "rightWrist": {
+          "x": 0.2787,
+          "y": 0.476
+        },
+        "root": {
+          "x": 0.39,
+          "y": 0.4844
+        },
+        "leftHip": {
+          "x": 0.4593,
+          "y": 0.4844
+        },
+        "rightHip": {
+          "x": 0.3207,
+          "y": 0.4844
+        },
+        "leftKnee": {
+          "x": 0.4761,
+          "y": 0.6692
+        },
+        "rightKnee": {
+          "x": 0.2955,
+          "y": 0.6692
+        },
+        "leftAnkle": {
+          "x": 0.4845,
+          "y": 0.8456
+        },
+        "rightAnkle": {
+          "x": 0.2871,
+          "y": 0.8456
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.5659,
+            "y": 0.2313
+          },
+          "leftEye": {
+            "x": 0.586,
+            "y": 0.2173
+          },
+          "rightEye": {
+            "x": 0.5517,
+            "y": 0.2173
+          },
+          "leftEar": {
+            "x": 0.6086,
+            "y": 0.2267
+          },
+          "rightEar": {
+            "x": 0.5406,
+            "y": 0.2267
+          },
+          "neck": {
+            "x": 0.6,
+            "y": 0.2758
+          },
+          "leftShoulder": {
+            "x": 0.6741,
+            "y": 0.2758
+          },
+          "rightShoulder": {
+            "x": 0.5259,
+            "y": 0.3039
+          },
+          "leftElbow": {
+            "x": 0.7209,
+            "y": 0.4006
+          },
+          "rightElbow": {
+            "x": 0.4635,
+            "y": 0.4131
+          },
+          "leftWrist": {
+            "x": 0.6975,
+            "y": 0.502
+          },
+          "rightWrist": {
+            "x": 0.4245,
+            "y": 0.4677
+          },
+          "root": {
+            "x": 0.5844,
+            "y": 0.502
+          },
+          "leftHip": {
+            "x": 0.6429,
+            "y": 0.502
+          },
+          "rightHip": {
+            "x": 0.5259,
+            "y": 0.502
+          },
+          "leftKnee": {
+            "x": 0.6585,
+            "y": 0.6736
+          },
+          "rightKnee": {
+            "x": 0.5025,
+            "y": 0.6736
+          },
+          "leftAnkle": {
+            "x": 0.6741,
+            "y": 0.8374
+          },
+          "rightAnkle": {
+            "x": 0.5025,
+            "y": 0.8374
+          }
+        }
+      ]
+    },
+    {
+      "id": "couples-evening-walk",
+      "name": "Evening Walk",
+      "category": "Couples",
+      "tags": [
+        "Walking"
+      ],
+      "hint": "Walk in step holding hands and turn lightly toward each other mid-stride.",
+      "joints": {
+        "nose": {
+          "x": 0.3874,
+          "y": 0.1935
+        },
+        "leftEye": {
+          "x": 0.4014,
+          "y": 0.1787
+        },
+        "rightEye": {
+          "x": 0.3653,
+          "y": 0.1787
+        },
+        "leftEar": {
+          "x": 0.4108,
+          "y": 0.1885
+        },
+        "rightEar": {
+          "x": 0.3405,
+          "y": 0.1885
+        },
+        "neck": {
+          "x": 0.37,
+          "y": 0.2402
+        },
+        "leftShoulder": {
+          "x": 0.4602,
+          "y": 0.2484
+        },
+        "rightShoulder": {
+          "x": 0.2798,
+          "y": 0.2615
+        },
+        "leftElbow": {
+          "x": 0.5258,
+          "y": 0.3796
+        },
+        "rightElbow": {
+          "x": 0.2142,
+          "y": 0.3845
+        },
+        "leftWrist": {
+          "x": 0.5668,
+          "y": 0.4862
+        },
+        "rightWrist": {
+          "x": 0.1814,
+          "y": 0.4829
+        },
+        "root": {
+          "x": 0.37,
+          "y": 0.4862
+        },
+        "leftHip": {
+          "x": 0.4376,
+          "y": 0.4862
+        },
+        "rightHip": {
+          "x": 0.3024,
+          "y": 0.4862
+        },
+        "leftKnee": {
+          "x": 0.495,
+          "y": 0.6584
+        },
+        "rightKnee": {
+          "x": 0.2531,
+          "y": 0.6584
+        },
+        "leftAnkle": {
+          "x": 0.536,
+          "y": 0.8142
+        },
+        "rightAnkle": {
+          "x": 0.2122,
+          "y": 0.8224
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.6134,
+            "y": 0.2213
+          },
+          "leftEye": {
+            "x": 0.6344,
+            "y": 0.2073
+          },
+          "rightEye": {
+            "x": 0.6001,
+            "y": 0.2073
+          },
+          "leftEar": {
+            "x": 0.6581,
+            "y": 0.2167
+          },
+          "rightEar": {
+            "x": 0.5912,
+            "y": 0.2167
+          },
+          "neck": {
+            "x": 0.63,
+            "y": 0.2658
+          },
+          "leftShoulder": {
+            "x": 0.7041,
+            "y": 0.2861
+          },
+          "rightShoulder": {
+            "x": 0.5559,
+            "y": 0.2736
+          },
+          "leftElbow": {
+            "x": 0.7665,
+            "y": 0.4031
+          },
+          "rightElbow": {
+            "x": 0.4935,
+            "y": 0.3984
+          },
+          "leftWrist": {
+            "x": 0.7977,
+            "y": 0.4967
+          },
+          "rightWrist": {
+            "x": 0.4545,
+            "y": 0.4998
+          },
+          "root": {
+            "x": 0.63,
+            "y": 0.492
+          },
+          "leftHip": {
+            "x": 0.6885,
+            "y": 0.492
+          },
+          "rightHip": {
+            "x": 0.5715,
+            "y": 0.492
+          },
+          "leftKnee": {
+            "x": 0.7353,
+            "y": 0.6558
+          },
+          "rightKnee": {
+            "x": 0.5169,
+            "y": 0.6558
+          },
+          "leftAnkle": {
+            "x": 0.7743,
+            "y": 0.8118
+          },
+          "rightAnkle": {
+            "x": 0.4779,
+            "y": 0.804
+          }
+        }
+      ]
+    },
+    {
+      "id": "couples-quiet-bench",
+      "name": "Quiet Bench",
+      "category": "Couples",
+      "tags": [
+        "Sitting"
+      ],
+      "hint": "Sit angled gently inward so both shoulders form one balanced silhouette.",
+      "joints": {
+        "nose": {
+          "x": 0.404,
+          "y": 0.2824
+        },
+        "leftEye": {
+          "x": 0.4181,
+          "y": 0.268
+        },
+        "rightEye": {
+          "x": 0.3829,
+          "y": 0.268
+        },
+        "leftEar": {
+          "x": 0.4283,
+          "y": 0.2776
+        },
+        "rightEar": {
+          "x": 0.3592,
+          "y": 0.2776
+        },
+        "neck": {
+          "x": 0.38,
+          "y": 0.328
+        },
+        "leftShoulder": {
+          "x": 0.468,
+          "y": 0.3504
+        },
+        "rightShoulder": {
+          "x": 0.292,
+          "y": 0.3344
+        },
+        "leftElbow": {
+          "x": 0.54,
+          "y": 0.4544
+        },
+        "rightElbow": {
+          "x": 0.244,
+          "y": 0.4624
+        },
+        "leftWrist": {
+          "x": 0.596,
+          "y": 0.5024
+        },
+        "rightWrist": {
+          "x": 0.284,
+          "y": 0.5264
+        },
+        "root": {
+          "x": 0.396,
+          "y": 0.536
+        },
+        "leftHip": {
+          "x": 0.462,
+          "y": 0.536
+        },
+        "rightHip": {
+          "x": 0.33,
+          "y": 0.536
+        },
+        "leftKnee": {
+          "x": 0.526,
+          "y": 0.648
+        },
+        "rightKnee": {
+          "x": 0.314,
+          "y": 0.656
+        },
+        "leftAnkle": {
+          "x": 0.534,
+          "y": 0.824
+        },
+        "rightAnkle": {
+          "x": 0.306,
+          "y": 0.832
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.5834,
+            "y": 0.3103
+          },
+          "leftEye": {
+            "x": 0.6035,
+            "y": 0.2966
+          },
+          "rightEye": {
+            "x": 0.57,
+            "y": 0.2966
+          },
+          "leftEar": {
+            "x": 0.626,
+            "y": 0.3057
+          },
+          "rightEar": {
+            "x": 0.5603,
+            "y": 0.3057
+          },
+          "neck": {
+            "x": 0.61,
+            "y": 0.3536
+          },
+          "leftShoulder": {
+            "x": 0.6822,
+            "y": 0.3582
+          },
+          "rightShoulder": {
+            "x": 0.5378,
+            "y": 0.3764
+          },
+          "leftElbow": {
+            "x": 0.7278,
+            "y": 0.4798
+          },
+          "rightElbow": {
+            "x": 0.477,
+            "y": 0.4828
+          },
+          "leftWrist": {
+            "x": 0.6974,
+            "y": 0.5482
+          },
+          "rightWrist": {
+            "x": 0.4314,
+            "y": 0.5284
+          },
+          "root": {
+            "x": 0.5948,
+            "y": 0.5436
+          },
+          "leftHip": {
+            "x": 0.6537,
+            "y": 0.5436
+          },
+          "rightHip": {
+            "x": 0.5359,
+            "y": 0.5436
+          },
+          "leftKnee": {
+            "x": 0.6841,
+            "y": 0.6576
+          },
+          "rightKnee": {
+            "x": 0.4827,
+            "y": 0.65
+          },
+          "leftAnkle": {
+            "x": 0.6917,
+            "y": 0.8248
+          },
+          "rightAnkle": {
+            "x": 0.4751,
+            "y": 0.8172
+          }
+        }
+      ]
+    },
+    {
+      "id": "couples-close-horizon",
+      "name": "Close Horizon",
+      "category": "Couples",
+      "tags": [
+        "Close-ups"
+      ],
+      "hint": "Bring foreheads close while keeping both shoulders soft and relaxed.",
+      "joints": {
+        "nose": {
+          "x": 0.4347,
+          "y": 0.2209
+        },
+        "leftEye": {
+          "x": 0.4518,
+          "y": 0.2002
+        },
+        "rightEye": {
+          "x": 0.4012,
+          "y": 0.2002
+        },
+        "leftEar": {
+          "x": 0.4584,
+          "y": 0.214
+        },
+        "rightEar": {
+          "x": 0.3631,
+          "y": 0.214
+        },
+        "neck": {
+          "x": 0.37,
+          "y": 0.2865
+        },
+        "leftShoulder": {
+          "x": 0.485,
+          "y": 0.3187
+        },
+        "rightShoulder": {
+          "x": 0.255,
+          "y": 0.2957
+        },
+        "leftElbow": {
+          "x": 0.5655,
+          "y": 0.4912
+        },
+        "rightElbow": {
+          "x": 0.1975,
+          "y": 0.5027
+        },
+        "leftWrist": {
+          "x": 0.6345,
+          "y": 0.4107
+        },
+        "rightWrist": {
+          "x": 0.2205,
+          "y": 0.6407
+        },
+        "root": {
+          "x": 0.37,
+          "y": 0.62
+        },
+        "leftHip": {
+          "x": 0.462,
+          "y": 0.62
+        },
+        "rightHip": {
+          "x": 0.278,
+          "y": 0.62
+        },
+        "leftKnee": {
+          "x": 0.485,
+          "y": 0.827
+        },
+        "rightKnee": {
+          "x": 0.255,
+          "y": 0.827
+        },
+        "leftAnkle": {
+          "x": 0.4965,
+          "y": 0.942
+        },
+        "rightAnkle": {
+          "x": 0.2435,
+          "y": 0.942
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.5626,
+            "y": 0.2583
+          },
+          "leftEye": {
+            "x": 0.5947,
+            "y": 0.2385
+          },
+          "rightEye": {
+            "x": 0.5463,
+            "y": 0.2385
+          },
+          "leftEar": {
+            "x": 0.6311,
+            "y": 0.2517
+          },
+          "rightEar": {
+            "x": 0.5399,
+            "y": 0.2517
+          },
+          "neck": {
+            "x": 0.63,
+            "y": 0.321
+          },
+          "leftShoulder": {
+            "x": 0.729,
+            "y": 0.3276
+          },
+          "rightShoulder": {
+            "x": 0.531,
+            "y": 0.354
+          },
+          "leftElbow": {
+            "x": 0.784,
+            "y": 0.5256
+          },
+          "rightElbow": {
+            "x": 0.454,
+            "y": 0.519
+          },
+          "leftWrist": {
+            "x": 0.762,
+            "y": 0.6576
+          },
+          "rightWrist": {
+            "x": 0.388,
+            "y": 0.453
+          },
+          "root": {
+            "x": 0.63,
+            "y": 0.629
+          },
+          "leftHip": {
+            "x": 0.7125,
+            "y": 0.629
+          },
+          "rightHip": {
+            "x": 0.5475,
+            "y": 0.629
+          },
+          "leftKnee": {
+            "x": 0.7345,
+            "y": 0.827
+          },
+          "rightKnee": {
+            "x": 0.5255,
+            "y": 0.827
+          },
+          "leftAnkle": {
+            "x": 0.7455,
+            "y": 0.937
+          },
+          "rightAnkle": {
+            "x": 0.5145,
+            "y": 0.937
+          }
+        }
+      ]
+    },
+    {
+      "id": "friends-easy-lean",
+      "name": "Easy Lean",
+      "category": "Friends",
+      "tags": [
+        "Standing"
+      ],
+      "hint": "Stagger stances slightly so one stands tall while the other leans casually in.",
+      "joints": {
+        "nose": {
+          "x": 0.3714,
+          "y": 0.184
+        },
+        "leftEye": {
+          "x": 0.3883,
+          "y": 0.1691
+        },
+        "rightEye": {
+          "x": 0.3518,
+          "y": 0.1691
+        },
+        "leftEar": {
+          "x": 0.4047,
+          "y": 0.179
+        },
+        "rightEar": {
+          "x": 0.3301,
+          "y": 0.179
+        },
+        "neck": {
+          "x": 0.36,
+          "y": 0.2313
+        },
+        "leftShoulder": {
+          "x": 0.4471,
+          "y": 0.2379
+        },
+        "rightShoulder": {
+          "x": 0.2728,
+          "y": 0.2545
+        },
+        "leftElbow": {
+          "x": 0.5218,
+          "y": 0.3541
+        },
+        "rightElbow": {
+          "x": 0.2064,
+          "y": 0.3873
+        },
+        "leftWrist": {
+          "x": 0.5716,
+          "y": 0.3209
+        },
+        "rightWrist": {
+          "x": 0.2479,
+          "y": 0.4869
+        },
+        "root": {
+          "x": 0.36,
+          "y": 0.4803
+        },
+        "leftHip": {
+          "x": 0.4264,
+          "y": 0.4803
+        },
+        "rightHip": {
+          "x": 0.2936,
+          "y": 0.4803
+        },
+        "leftKnee": {
+          "x": 0.4513,
+          "y": 0.6629
+        },
+        "rightKnee": {
+          "x": 0.2687,
+          "y": 0.6629
+        },
+        "leftAnkle": {
+          "x": 0.4596,
+          "y": 0.8372
+        },
+        "rightAnkle": {
+          "x": 0.2604,
+          "y": 0.8372
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.62,
+            "y": 0.2124
+          },
+          "leftEye": {
+            "x": 0.6394,
+            "y": 0.198
+          },
+          "rightEye": {
+            "x": 0.6042,
+            "y": 0.198
+          },
+          "leftEar": {
+            "x": 0.6608,
+            "y": 0.2076
+          },
+          "rightEar": {
+            "x": 0.5894,
+            "y": 0.2076
+          },
+          "neck": {
+            "x": 0.64,
+            "y": 0.258
+          },
+          "leftShoulder": {
+            "x": 0.72,
+            "y": 0.2844
+          },
+          "rightShoulder": {
+            "x": 0.56,
+            "y": 0.2604
+          },
+          "leftElbow": {
+            "x": 0.784,
+            "y": 0.4124
+          },
+          "rightElbow": {
+            "x": 0.504,
+            "y": 0.3804
+          },
+          "leftWrist": {
+            "x": 0.744,
+            "y": 0.5004
+          },
+          "rightWrist": {
+            "x": 0.52,
+            "y": 0.4844
+          },
+          "root": {
+            "x": 0.624,
+            "y": 0.49
+          },
+          "leftHip": {
+            "x": 0.686,
+            "y": 0.49
+          },
+          "rightHip": {
+            "x": 0.562,
+            "y": 0.49
+          },
+          "leftKnee": {
+            "x": 0.718,
+            "y": 0.658
+          },
+          "rightKnee": {
+            "x": 0.546,
+            "y": 0.666
+          },
+          "leftAnkle": {
+            "x": 0.742,
+            "y": 0.826
+          },
+          "rightAnkle": {
+            "x": 0.546,
+            "y": 0.834
+          }
+        }
+      ]
+    },
+    {
+      "id": "friends-curbside-pause",
+      "name": "Curbside Pause",
+      "category": "Friends",
+      "tags": [
+        "Sitting"
+      ],
+      "hint": "Sit side by side with varied knee heights for an effortless candid rhythm.",
+      "joints": {
+        "nose": {
+          "x": 0.3719,
+          "y": 0.2819
+        },
+        "leftEye": {
+          "x": 0.3875,
+          "y": 0.2676
+        },
+        "rightEye": {
+          "x": 0.3527,
+          "y": 0.2676
+        },
+        "leftEar": {
+          "x": 0.402,
+          "y": 0.2771
+        },
+        "rightEar": {
+          "x": 0.3316,
+          "y": 0.2771
+        },
+        "neck": {
+          "x": 0.36,
+          "y": 0.3269
+        },
+        "leftShoulder": {
+          "x": 0.441,
+          "y": 0.3474
+        },
+        "rightShoulder": {
+          "x": 0.279,
+          "y": 0.3348
+        },
+        "leftElbow": {
+          "x": 0.4963,
+          "y": 0.4659
+        },
+        "rightElbow": {
+          "x": 0.2158,
+          "y": 0.4612
+        },
+        "leftWrist": {
+          "x": 0.4726,
+          "y": 0.537
+        },
+        "rightWrist": {
+          "x": 0.2,
+          "y": 0.556
+        },
+        "root": {
+          "x": 0.36,
+          "y": 0.5323
+        },
+        "leftHip": {
+          "x": 0.4232,
+          "y": 0.5323
+        },
+        "rightHip": {
+          "x": 0.2968,
+          "y": 0.5323
+        },
+        "leftKnee": {
+          "x": 0.4864,
+          "y": 0.5955
+        },
+        "rightKnee": {
+          "x": 0.2494,
+          "y": 0.6587
+        },
+        "leftAnkle": {
+          "x": 0.4706,
+          "y": 0.7693
+        },
+        "rightAnkle": {
+          "x": 0.2652,
+          "y": 0.8167
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.6234,
+            "y": 0.3013
+          },
+          "leftEye": {
+            "x": 0.6427,
+            "y": 0.2873
+          },
+          "rightEye": {
+            "x": 0.6084,
+            "y": 0.2873
+          },
+          "leftEar": {
+            "x": 0.6642,
+            "y": 0.2967
+          },
+          "rightEar": {
+            "x": 0.5951,
+            "y": 0.2967
+          },
+          "neck": {
+            "x": 0.64,
+            "y": 0.3458
+          },
+          "leftShoulder": {
+            "x": 0.718,
+            "y": 0.352
+          },
+          "rightShoulder": {
+            "x": 0.562,
+            "y": 0.3676
+          },
+          "leftElbow": {
+            "x": 0.7804,
+            "y": 0.469
+          },
+          "rightElbow": {
+            "x": 0.5074,
+            "y": 0.4846
+          },
+          "leftWrist": {
+            "x": 0.796,
+            "y": 0.5626
+          },
+          "rightWrist": {
+            "x": 0.5386,
+            "y": 0.5548
+          },
+          "root": {
+            "x": 0.64,
+            "y": 0.5486
+          },
+          "leftHip": {
+            "x": 0.7005,
+            "y": 0.5486
+          },
+          "rightHip": {
+            "x": 0.5796,
+            "y": 0.5486
+          },
+          "leftKnee": {
+            "x": 0.755,
+            "y": 0.6734
+          },
+          "rightKnee": {
+            "x": 0.5171,
+            "y": 0.6188
+          },
+          "leftAnkle": {
+            "x": 0.7395,
+            "y": 0.8294
+          },
+          "rightAnkle": {
+            "x": 0.5328,
+            "y": 0.7904
+          }
+        }
+      ]
+    },
+    {
+      "id": "friends-sidewalk-stride",
+      "name": "Sidewalk Stride",
+      "category": "Friends",
+      "tags": [
+        "Walking"
+      ],
+      "hint": "Walk side by side a half-step staggered with shoulders relaxed.",
+      "joints": {
+        "nose": {
+          "x": 0.3723,
+          "y": 0.1835
+        },
+        "leftEye": {
+          "x": 0.3885,
+          "y": 0.1687
+        },
+        "rightEye": {
+          "x": 0.3525,
+          "y": 0.1687
+        },
+        "leftEar": {
+          "x": 0.4036,
+          "y": 0.1785
+        },
+        "rightEar": {
+          "x": 0.3305,
+          "y": 0.1785
+        },
+        "neck": {
+          "x": 0.36,
+          "y": 0.2302
+        },
+        "leftShoulder": {
+          "x": 0.4461,
+          "y": 0.2368
+        },
+        "rightShoulder": {
+          "x": 0.2739,
+          "y": 0.2532
+        },
+        "leftElbow": {
+          "x": 0.5117,
+          "y": 0.3598
+        },
+        "rightElbow": {
+          "x": 0.2083,
+          "y": 0.3844
+        },
+        "leftWrist": {
+          "x": 0.5363,
+          "y": 0.4582
+        },
+        "rightWrist": {
+          "x": 0.1755,
+          "y": 0.4828
+        },
+        "root": {
+          "x": 0.36,
+          "y": 0.4762
+        },
+        "leftHip": {
+          "x": 0.4256,
+          "y": 0.4762
+        },
+        "rightHip": {
+          "x": 0.2944,
+          "y": 0.4762
+        },
+        "leftKnee": {
+          "x": 0.483,
+          "y": 0.6484
+        },
+        "rightKnee": {
+          "x": 0.2452,
+          "y": 0.6484
+        },
+        "leftAnkle": {
+          "x": 0.524,
+          "y": 0.8042
+        },
+        "rightAnkle": {
+          "x": 0.2124,
+          "y": 0.8124
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.6391,
+            "y": 0.2119
+          },
+          "leftEye": {
+            "x": 0.6578,
+            "y": 0.1977
+          },
+          "rightEye": {
+            "x": 0.6231,
+            "y": 0.1977
+          },
+          "leftEar": {
+            "x": 0.6784,
+            "y": 0.2071
+          },
+          "rightEar": {
+            "x": 0.6074,
+            "y": 0.2071
+          },
+          "neck": {
+            "x": 0.65,
+            "y": 0.2569
+          },
+          "leftShoulder": {
+            "x": 0.729,
+            "y": 0.279
+          },
+          "rightShoulder": {
+            "x": 0.571,
+            "y": 0.2632
+          },
+          "leftElbow": {
+            "x": 0.8001,
+            "y": 0.3975
+          },
+          "rightElbow": {
+            "x": 0.5157,
+            "y": 0.3896
+          },
+          "leftWrist": {
+            "x": 0.8317,
+            "y": 0.4923
+          },
+          "rightWrist": {
+            "x": 0.4999,
+            "y": 0.4844
+          },
+          "root": {
+            "x": 0.65,
+            "y": 0.486
+          },
+          "leftHip": {
+            "x": 0.7112,
+            "y": 0.486
+          },
+          "rightHip": {
+            "x": 0.5888,
+            "y": 0.486
+          },
+          "leftKnee": {
+            "x": 0.6717,
+            "y": 0.6519
+          },
+          "rightKnee": {
+            "x": 0.6441,
+            "y": 0.644
+          },
+          "leftAnkle": {
+            "x": 0.6322,
+            "y": 0.8099
+          },
+          "rightAnkle": {
+            "x": 0.6757,
+            "y": 0.802
+          }
+        }
+      ]
+    },
+    {
+      "id": "friends-dual-frame",
+      "name": "Dual Frame",
+      "category": "Friends",
+      "tags": [
+        "Close-ups"
+      ],
+      "hint": "Lean in close at staggered head heights so both faces sit in the upper third.",
+      "joints": {
+        "nose": {
+          "x": 0.4036,
+          "y": 0.1994
+        },
+        "leftEye": {
+          "x": 0.4258,
+          "y": 0.1792
+        },
+        "rightEye": {
+          "x": 0.3765,
+          "y": 0.1792
+        },
+        "leftEar": {
+          "x": 0.4464,
+          "y": 0.1926
+        },
+        "rightEar": {
+          "x": 0.3465,
+          "y": 0.1926
+        },
+        "neck": {
+          "x": 0.37,
+          "y": 0.2632
+        },
+        "leftShoulder": {
+          "x": 0.482,
+          "y": 0.2699
+        },
+        "rightShoulder": {
+          "x": 0.258,
+          "y": 0.2968
+        },
+        "leftElbow": {
+          "x": 0.5492,
+          "y": 0.4603
+        },
+        "rightElbow": {
+          "x": 0.1796,
+          "y": 0.476
+        },
+        "leftWrist": {
+          "x": 0.5268,
+          "y": 0.5947
+        },
+        "rightWrist": {
+          "x": 0.2244,
+          "y": 0.5992
+        },
+        "root": {
+          "x": 0.37,
+          "y": 0.588
+        },
+        "leftHip": {
+          "x": 0.4596,
+          "y": 0.588
+        },
+        "rightHip": {
+          "x": 0.2804,
+          "y": 0.588
+        },
+        "leftKnee": {
+          "x": 0.482,
+          "y": 0.7896
+        },
+        "rightKnee": {
+          "x": 0.258,
+          "y": 0.7896
+        },
+        "leftAnkle": {
+          "x": 0.4932,
+          "y": 0.9016
+        },
+        "rightAnkle": {
+          "x": 0.2468,
+          "y": 0.9016
+        }
+      },
+      "additionalFigures": [
+        {
+          "nose": {
+            "x": 0.5922,
+            "y": 0.2772
+          },
+          "leftEye": {
+            "x": 0.6183,
+            "y": 0.2578
+          },
+          "rightEye": {
+            "x": 0.5708,
+            "y": 0.2578
+          },
+          "leftEar": {
+            "x": 0.6473,
+            "y": 0.2708
+          },
+          "rightEar": {
+            "x": 0.5509,
+            "y": 0.2708
+          },
+          "neck": {
+            "x": 0.63,
+            "y": 0.3388
+          },
+          "leftShoulder": {
+            "x": 0.7326,
+            "y": 0.3734
+          },
+          "rightShoulder": {
+            "x": 0.5274,
+            "y": 0.3431
+          },
+          "leftElbow": {
+            "x": 0.8082,
+            "y": 0.5462
+          },
+          "rightElbow": {
+            "x": 0.4626,
+            "y": 0.5267
+          },
+          "leftWrist": {
+            "x": 0.765,
+            "y": 0.665
+          },
+          "rightWrist": {
+            "x": 0.4842,
+            "y": 0.6563
+          },
+          "root": {
+            "x": 0.63,
+            "y": 0.6412
+          },
+          "leftHip": {
+            "x": 0.7137,
+            "y": 0.6412
+          },
+          "rightHip": {
+            "x": 0.5463,
+            "y": 0.6412
+          },
+          "leftKnee": {
+            "x": 0.7353,
+            "y": 0.8356
+          },
+          "rightKnee": {
+            "x": 0.5247,
+            "y": 0.8356
+          },
+          "leftAnkle": {
+            "x": 0.7461,
+            "y": 0.9436
+          },
+          "rightAnkle": {
+            "x": 0.5139,
+            "y": 0.9436
+          }
+        }
+      ]
+    }
+  ]
+}

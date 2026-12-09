@@ -18,6 +18,13 @@ final class CameraViewModel: ObservableObject {
     @Published var suggestion: CompositionSuggestion = .idle
     @Published var isFrameAligned: Bool = false
 
+    // Phase 3B: Pose Guide state
+    @Published var showPoseLibrary: Bool = false
+    @Published var activePose: Pose? = nil
+    @Published var poseMatchResult: PoseMatchResult = .idle()
+    @Published var poseOverlayOffset: CGSize = .zero
+    @Published var poseOverlayScale: CGFloat = 1.0
+
     @Published var isCapturing: Bool = false
     @Published var shutterCurtainOpacity: Double = 0
     @Published var focusPoint: CGPoint?
@@ -27,6 +34,8 @@ final class CameraViewModel: ObservableObject {
     let cameraService: CameraService
     let permissions: PermissionsManager
     let visionService: AutoFrameVisionService
+    let poseVisionService: PoseVisionService
+    let poseStore: CustomPoseStore
 
     private var wasAligned: Bool = false
     private var lastAlignedHapticTime: CFAbsoluteTime = 0
@@ -35,17 +44,22 @@ final class CameraViewModel: ObservableObject {
     init(
         cameraService: CameraService = CameraService(),
         permissions: PermissionsManager? = nil,
-        visionService: AutoFrameVisionService = AutoFrameVisionService()
+        visionService: AutoFrameVisionService = AutoFrameVisionService(),
+        poseVisionService: PoseVisionService = PoseVisionService(),
+        poseStore: CustomPoseStore? = nil
     ) {
         self.cameraService = cameraService
         self.permissions = permissions ?? PermissionsManager()
         self.visionService = visionService
+        self.poseVisionService = poseVisionService
+        self.poseStore = poseStore ?? CustomPoseStore()
         bindServices()
     }
 
     private func bindServices() {
         cameraService.onVideoFrame = { [weak self] pixelBuffer, orientation in
             self?.visionService.processFrame(pixelBuffer, orientation: orientation)
+            self?.poseVisionService.processFrame(pixelBuffer, orientation: orientation)
         }
 
         cameraService.onLiveSettingsUpdate = { [weak self] sample in
@@ -66,16 +80,17 @@ final class CameraViewModel: ObservableObject {
 
         visionService.onSuggestionUpdated = { [weak self] nextSuggestion in
             guard let self else { return }
-            let nowAligned = self.isAutoFrameEnabled && nextSuggestion.isAligned
-            let now = CFAbsoluteTimeGetCurrent()
-            if nowAligned && !self.wasAligned && (now - self.lastAlignedHapticTime) >= 0.85 {
-                self.lastAlignedHapticTime = now
-                HapticsManager.shared.aligned()
-            }
-            self.wasAligned = nowAligned
             withAnimation(MinimalFilmTheme.springSubtle) {
                 self.suggestion = nextSuggestion
-                self.isFrameAligned = nowAligned
+                self.updateCombinedAlignmentState()
+            }
+        }
+
+        poseVisionService.onMatchUpdated = { [weak self] nextMatch in
+            guard let self else { return }
+            withAnimation(MinimalFilmTheme.springSubtle) {
+                self.poseMatchResult = nextMatch
+                self.updateCombinedAlignmentState()
             }
         }
 
@@ -98,6 +113,9 @@ final class CameraViewModel: ObservableObject {
         permissions.refresh()
         if permissions.cameraState.isGranted {
             cameraService.start()
+        }
+        if let activePose {
+            poseVisionService.setTargetPose(activePose)
         }
     }
 
@@ -124,20 +142,94 @@ final class CameraViewModel: ObservableObject {
 
     func onDisappear() {
         visionService.setEnabled(false)
+        poseVisionService.setTargetPose(nil)
         cameraService.stop()
     }
 
-    // MARK: - Auto Frame Coach
+    // MARK: - Auto Frame Coach & Pose Guide
+
+    private func updateCombinedAlignmentState() {
+        let autoAligned = isAutoFrameEnabled && suggestion.isAligned
+        let poseAligned = activePose != nil && poseMatchResult.isMatched
+        let nowAligned = autoAligned || poseAligned
+
+        let now = CFAbsoluteTimeGetCurrent()
+        if nowAligned && !wasAligned && (now - lastAlignedHapticTime) >= 0.85 {
+            lastAlignedHapticTime = now
+            HapticsManager.shared.aligned()
+        }
+        wasAligned = nowAligned
+        isFrameAligned = nowAligned
+    }
+
+    var activePoseHintText: String {
+        if poseMatchResult.isMatched {
+            return "Pose matched — ready to shoot"
+        }
+        if let liveHint = poseMatchResult.statusHint, !liveHint.isEmpty {
+            return liveHint
+        }
+        return activePose?.hint ?? ""
+    }
+
+    var isPoseTransformed: Bool {
+        abs(poseOverlayOffset.width) > 4 ||
+        abs(poseOverlayOffset.height) > 4 ||
+        abs(poseOverlayScale - 1.0) > 0.03
+    }
+
+    func selectPose(_ pose: Pose) {
+        HapticsManager.shared.selection()
+        withAnimation(MinimalFilmTheme.springGlass) {
+            // Keep viewfinder calm: activating a Pose Guide pauses Auto Frame
+            if isAutoFrameEnabled {
+                isAutoFrameEnabled = false
+                suggestion = .idle
+                visionService.setEnabled(false)
+            }
+            activePose = pose
+            poseMatchResult = .idle(requiredFigures: pose.allFigures.count)
+            poseOverlayOffset = .zero
+            poseOverlayScale = 1.0
+            wasAligned = false
+            isFrameAligned = false
+        }
+        poseVisionService.setTargetPose(pose)
+    }
+
+    func clearActivePose() {
+        HapticsManager.shared.tap()
+        withAnimation(MinimalFilmTheme.springGlass) {
+            activePose = nil
+            poseMatchResult = .idle()
+            poseOverlayOffset = .zero
+            poseOverlayScale = 1.0
+            updateCombinedAlignmentState()
+        }
+        poseVisionService.setTargetPose(nil)
+    }
+
+    func resetPoseTransform() {
+        HapticsManager.shared.selection()
+        withAnimation(MinimalFilmTheme.springGlass) {
+            poseOverlayOffset = .zero
+            poseOverlayScale = 1.0
+        }
+    }
 
     func toggleAutoFrame() {
         HapticsManager.shared.selection()
         withAnimation(MinimalFilmTheme.springCalm) {
             isAutoFrameEnabled.toggle()
+            if isAutoFrameEnabled && activePose != nil {
+                activePose = nil
+                poseMatchResult = .idle()
+                poseVisionService.setTargetPose(nil)
+            }
             if !isAutoFrameEnabled {
                 suggestion = .idle
-                isFrameAligned = false
-                wasAligned = false
             }
+            updateCombinedAlignmentState()
         }
         visionService.setEnabled(isAutoFrameEnabled)
         if isAutoFrameEnabled {

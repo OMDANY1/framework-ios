@@ -46,6 +46,15 @@ struct CameraView: View {
         .sheet(isPresented: $viewModel.showSettings) {
             CameraSettingsSheet(viewModel: viewModel)
         }
+        .sheet(isPresented: $viewModel.showPoseLibrary) {
+            PoseLibrarySheet(
+                store: viewModel.poseStore,
+                poseVisionService: viewModel.poseVisionService,
+                activePoseID: viewModel.activePose?.id
+            ) { pose in
+                viewModel.selectPose(pose)
+            }
+        }
         .alert("Camera", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }
@@ -109,8 +118,17 @@ struct CameraView: View {
                             .allowsHitTesting(false)
                     }
 
-                    // Auto Frame Vision Suggestion + Optional Debug Detections
-                    if viewModel.isAutoFrameEnabled {
+                    // Auto Frame Vision Suggestion OR Pose Guide Silhouette Overlay
+                    if let activePose = viewModel.activePose {
+                        PoseCameraOverlayView(
+                            pose: activePose,
+                            isMatched: viewModel.poseMatchResult.isMatched,
+                            offset: $viewModel.poseOverlayOffset,
+                            scale: $viewModel.poseOverlayScale
+                        )
+                        .allowsHitTesting(!viewModel.showManualControls)
+                        .transition(.opacity)
+                    } else if viewModel.isAutoFrameEnabled {
                         AutoFrameOverlayView(
                             previewRect: fullScreenRect,
                             hintTopInset: topReserved + 12,
@@ -183,6 +201,23 @@ struct CameraView: View {
                     .padding(.horizontal, 14)
                     .padding(.top, 8)
 
+                // Active Pose Guide floating glass chip (pose name + reset + close)
+                if let activePose = viewModel.activePose {
+                    PoseActiveGlassChip(
+                        poseName: activePose.name,
+                        isMatched: viewModel.poseMatchResult.isMatched,
+                        isTransformed: viewModel.isPoseTransformed,
+                        onResetTransform: { viewModel.resetPoseTransform() },
+                        onOpenLibrary: {
+                            HapticsManager.shared.tap()
+                            viewModel.showPoseLibrary = true
+                        },
+                        onClose: { viewModel.clearActivePose() }
+                    )
+                    .padding(.top, 10)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                }
+
                 Spacer()
 
                 if viewModel.showManualControls {
@@ -195,6 +230,17 @@ struct CameraView: View {
                     .padding(.bottom, 10)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 } else {
+                    if viewModel.activePose != nil {
+                        PoseHintBanner(
+                            hintText: viewModel.activePoseHintText,
+                            isMatched: viewModel.poseMatchResult.isMatched
+                        )
+                        .padding(.horizontal, 18)
+                        .padding(.bottom, 10)
+                        .allowsHitTesting(false)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+
                     bottomDeck
                         .background(
                             GeometryReader { g in
@@ -207,6 +253,7 @@ struct CameraView: View {
                 }
             }
             .animation(MinimalFilmTheme.springGlass, value: viewModel.showManualControls)
+            .animation(MinimalFilmTheme.springGlass, value: viewModel.activePose?.id)
         }
         .onPreferenceChange(TopBarGlobalMaxYKey.self) { maxY in
             if maxY > 0 { topBarGlobalMaxY = maxY }
@@ -300,31 +347,56 @@ struct CameraView: View {
     private var bottomDeck: some View {
         GlassPanelContainer(spacing: 14) {
             VStack(spacing: 14) {
-                // Floating Glass Telemetry & Auto Frame Capsule
-                HStack(spacing: 12) {
-                    Button {
-                        viewModel.toggleAutoFrame()
-                    } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "viewfinder")
-                                .font(.system(size: 12, weight: .semibold))
-                            Text("AUTO FRAME")
-                                .font(MinimalFilmTheme.mono(10.5, weight: .semibold))
+                // Floating Glass Mode Capsules (AUTO + POSE) & SF Mono Telemetry Pill
+                HStack(spacing: 8) {
+                    HStack(spacing: 4) {
+                        Button {
+                            viewModel.toggleAutoFrame()
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "viewfinder")
+                                    .font(.system(size: 11.5, weight: .semibold))
+                                Text("AUTO")
+                                    .font(MinimalFilmTheme.mono(10.5, weight: .semibold))
+                            }
+                            .foregroundColor(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary)
+                            .padding(.horizontal, 10)
+                            .frame(height: 36)
+                            .background(
+                                Capsule()
+                                    .fill(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.amber : Color.clear)
+                            )
                         }
-                        .foregroundColor(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary)
-                        .padding(.horizontal, 12)
-                        .frame(height: 34)
-                        .background(
-                            Capsule()
-                                .fill(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.amber : Color.white.opacity(0.10))
-                        )
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("camera_auto_frame_toggle")
+
+                        Button {
+                            HapticsManager.shared.selection()
+                            viewModel.showPoseLibrary = true
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: "figure.stand")
+                                    .font(.system(size: 11.5, weight: .semibold))
+                                Text("POSE")
+                                    .font(MinimalFilmTheme.mono(10.5, weight: .semibold))
+                            }
+                            .foregroundColor(viewModel.activePose != nil ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary)
+                            .padding(.horizontal, 10)
+                            .frame(height: 36)
+                            .background(
+                                Capsule()
+                                    .fill(viewModel.activePose != nil ? MinimalFilmTheme.amber : Color.clear)
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("camera_pose_guide_button")
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("camera_auto_frame_toggle")
+                    .padding(4)
+                    .glassCapsule(isActive: viewModel.isAutoFrameEnabled || viewModel.activePose != nil)
 
-                    Spacer(minLength: 4)
+                    Spacer(minLength: 2)
 
-                    HStack(spacing: 7) {
+                    HStack(spacing: 6) {
                         Text(viewModel.settings.formattedISO)
                         Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
                         Text("\(viewModel.settings.formattedShutter)s")
@@ -336,15 +408,14 @@ struct CameraView: View {
                                 .foregroundColor(MinimalFilmTheme.amber)
                         }
                     }
-                    .font(MinimalFilmTheme.mono(11, weight: .medium))
+                    .font(MinimalFilmTheme.mono(10.5, weight: .medium))
                     .foregroundColor(MinimalFilmTheme.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.82)
+                    .minimumScaleFactor(0.75)
+                    .padding(.horizontal, 12)
+                    .frame(height: MinimalFilmTheme.minTouchTarget)
+                    .glassCapsule()
                 }
-                .padding(.horizontal, 8)
-                .padding(.trailing, 8)
-                .frame(height: 46)
-                .glassCapsule(isActive: viewModel.isAutoFrameEnabled)
 
                 // Generously Spaced Floating Glass Shutter Deck
                 HStack {
