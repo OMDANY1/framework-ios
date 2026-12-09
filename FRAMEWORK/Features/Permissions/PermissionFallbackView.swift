@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Calm Minimal Film fallback screen shown when Camera or Photo Library access is denied or restricted.
+/// Liquid Glass / Reduce-Transparency compliant permission screen for Camera and Photo Library access.
 struct PermissionFallbackView: View {
     let kind: PermissionKind
     let state: PermissionState
@@ -24,10 +24,10 @@ struct PermissionFallbackView: View {
                             onDismiss()
                         } label: {
                             Image(systemName: "xmark")
-                                .font(.system(size: 13, weight: .medium))
+                                .font(.system(size: 13, weight: .semibold))
                                 .foregroundColor(MinimalFilmTheme.textPrimary)
-                                .frame(width: 34, height: 34)
-                                .filmSurface(cornerRadius: 17)
+                                .frame(width: 40, height: 40)
+                                .glassCircle(isInteractive: true)
                         }
                         .buttonStyle(.plain)
                     }
@@ -41,9 +41,9 @@ struct PermissionFallbackView: View {
                     VStack(spacing: 14) {
                         Image(systemName: kind.symbolName)
                             .font(.system(size: 28, weight: .light))
-                            .foregroundColor(MinimalFilmTheme.amber)
-                            .frame(width: 60, height: 60)
-                            .filmSurface(cornerRadius: MinimalFilmTheme.cornerRadius, isActive: true)
+                            .foregroundColor(MinimalFilmTheme.textPrimary)
+                            .frame(width: 62, height: 62)
+                            .glassCircle(isActive: false)
 
                         Text(kind.title)
                             .font(MinimalFilmTheme.title(20, weight: .semibold))
@@ -88,11 +88,11 @@ struct PermissionFallbackView: View {
                     .padding(.top, 4)
                 }
                 .padding(24)
-                .filmSurface(cornerRadius: MinimalFilmTheme.cornerRadius)
+                .glassPanel(.roundedRect(MinimalFilmTheme.sheetRadius))
 
                 Spacer()
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, 20)
             .padding(.vertical, 16)
         }
     }

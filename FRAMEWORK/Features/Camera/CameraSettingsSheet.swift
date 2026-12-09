@@ -1,8 +1,9 @@
 import SwiftUI
 
-/// Minimal Film Settings sheet housing camera preferences and the hidden Vision detection debug toggle.
+/// Liquid Glass Settings sheet housing camera preferences and the hidden Vision detection debug toggle.
 struct CameraSettingsSheet: View {
     @ObservedObject var viewModel: CameraViewModel
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -20,10 +21,10 @@ struct CameraSettingsSheet: View {
                     dismiss()
                 } label: {
                     Image(systemName: "xmark")
-                        .font(.system(size: 13, weight: .medium))
+                        .font(.system(size: 13, weight: .semibold))
                         .foregroundColor(MinimalFilmTheme.textPrimary)
-                        .frame(width: 30, height: 30)
-                        .filmSurface(cornerRadius: 15)
+                        .frame(width: 36, height: 36)
+                        .glassCircle(isInteractive: true)
                 }
                 .buttonStyle(.plain)
             }
@@ -40,13 +41,21 @@ struct CameraSettingsSheet: View {
                             .foregroundColor(MinimalFilmTheme.textSecondary)
                     }
                     Spacer()
-                    Toggle("", isOn: $viewModel.showGrid)
-                        .labelsHidden()
-                        .tint(MinimalFilmTheme.amber)
+                    Toggle("", isOn: Binding(
+                        get: { viewModel.showGrid },
+                        set: { newVal in
+                            HapticsManager.shared.selection()
+                            withAnimation(MinimalFilmTheme.springGlass) {
+                                viewModel.showGrid = newVal
+                            }
+                        }
+                    ))
+                    .labelsHidden()
+                    .tint(MinimalFilmTheme.amber)
                 }
             }
-            .padding(14)
-            .filmSurface()
+            .padding(16)
+            .glassPanel(.roundedRect(MinimalFilmTheme.cornerRadius))
 
             // Hidden Diagnostics Section (On-screen Vision detection boxes)
             VStack(alignment: .leading, spacing: 10) {
@@ -65,20 +74,31 @@ struct CameraSettingsSheet: View {
                             .foregroundColor(MinimalFilmTheme.textSecondary)
                     }
                     Spacer()
-                    Toggle("", isOn: $viewModel.showVisionDebugOverlay)
-                        .labelsHidden()
-                        .tint(MinimalFilmTheme.amber)
-                        .accessibilityIdentifier("settings_vision_debug_toggle")
+                    Toggle("", isOn: Binding(
+                        get: { viewModel.showVisionDebugOverlay },
+                        set: { newVal in
+                            HapticsManager.shared.selection()
+                            withAnimation(MinimalFilmTheme.springGlass) {
+                                viewModel.showVisionDebugOverlay = newVal
+                            }
+                        }
+                    ))
+                    .labelsHidden()
+                    .tint(MinimalFilmTheme.amber)
+                    .accessibilityIdentifier("settings_vision_debug_toggle")
                 }
             }
-            .padding(14)
-            .filmSurface()
+            .padding(16)
+            .glassPanel(.roundedRect(MinimalFilmTheme.cornerRadius))
 
             Spacer()
         }
         .padding(20)
-        .background(MinimalFilmTheme.background.opacity(0.95))
-        .presentationDetents([.height(320), .medium])
+        .background(
+            (reduceTransparency ? MinimalFilmTheme.background : MinimalFilmTheme.background.opacity(0.92))
+                .ignoresSafeArea()
+        )
+        .presentationDetents([.height(340), .medium])
         .presentationDragIndicator(.visible)
     }
 }

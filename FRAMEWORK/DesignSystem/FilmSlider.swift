@@ -55,17 +55,19 @@ struct FilmSlider: View {
                         .fill(Color.white.opacity(0.12))
                         .frame(height: 2.5)
 
-                    // Warm amber active fill
+                    // Active fill (warm amber when dragging or adjusted from default, calm warm white at default)
+                    let isAdjusted = isDragging || abs(value - defaultValue) > 0.001
+                    let trackColor = isAdjusted ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.45)
                     if hasCenterZero {
                         let startX = min(zeroX, thumbX)
                         let fillW = max(abs(thumbX - zeroX), 2)
                         Capsule()
-                            .fill(MinimalFilmTheme.amber)
+                            .fill(trackColor)
                             .frame(width: fillW, height: 2.5)
                             .offset(x: startX)
                     } else {
                         Capsule()
-                            .fill(MinimalFilmTheme.amber)
+                            .fill(trackColor)
                             .frame(width: max(thumbX, 2), height: 2.5)
                     }
 

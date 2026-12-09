@@ -4,14 +4,20 @@
 
 ---
 
-## Current Status: Phase 2 — Step B (Auto Frame) + macOS Cloud CI
+## Current Status: Phase 3A — Liquid Glass UI Redesign + macOS Cloud CI
 
-1. **Camera (`FRAMEWORK/Features/Camera/`)**: Full-screen viewfinder (`AVCaptureVideoPreviewLayer` sized cleanly to the active aspect gate + Simulator Demo Mode), measured viewfinder geometry (`CameraLayoutMetrics`) anchored right above the bottom info bar, aspect ratio switcher (`3:4`, `4:5`, `1:1`, `9:16`), **Auto Frame Vision Coach** (`AutoFrameVisionService` throttled to 4 Hz on a background queue + pure `CompositionAnalyzer` evaluating saliency, faces, humans, headroom, and horizon leveling, drawing a thin amber suggestion frame + short hint pill + amber aligned shutter glow & light haptic), hidden **Vision Detection Overlay** debug toggle inside Settings (`CameraSettingsSheet`), `.ultraThinMaterial` Manual Controls sheet (Flash, RAW toggle, Manual Focus `lensPosition` + AF/MF, ISO, Shutter, EV), and graceful Camera/Photos permission fallback screen (`PermissionFallbackView`).
+1. **Liquid Glass Design System (`FRAMEWORK/DesignSystem/GlassPanel.swift`, `MinimalFilmTheme.swift`, `MinimalFilmComponents.swift`)**:
+   - Single reusable `GlassPanel` modifier + `GlassPanelContainer` shared across every screen (`CameraView`, `ManualControlsSheet`, `FilmPickerView`, `CameraSettingsSheet`, `PermissionFallbackView`, `AutoFrameOverlayView`, `FilmShutterButton`, `FilmToastBanner`).
+   - **iOS 26+ path** (double-guarded with `#if compiler(>=6.2)` and `#available(iOS 26.0, *)`): native `.glassEffect(Glass.regular[.tint(...)][.interactive()], in:)` with `Capsule`, `Circle`, and `RoundedRectangle` shapes inside `GlassEffectContainer(spacing:)`.
+   - **iOS 16–25 fallback**: dark `.ultraThinMaterial` + `1px` white `15%` hairline (`MinimalFilmTheme.glassBorder`) + soft top-down inner specular highlight.
+   - **Accessibility "Reduce Transparency"**: `@Environment(\.accessibilityReduceTransparency)` switches every glass surface cleanly to solid `#1A1A1A` (`MinimalFilmTheme.surface`) with crisp `1px` borders.
+   - **Color Discipline**: Preserves the Minimal Film palette (`#0E0E0E`, `#1A1A1A`, `#F2EFE9`, `#8C8A85`) with warm amber `#E8A33D` reserved strictly for active states and the shutter ring.
+2. **Camera (`FRAMEWORK/Features/Camera/`)**: Full-bleed edge-to-edge viewfinder (`AVCaptureVideoPreviewLayer` + Simulator Demo Mode) behind floating glass capsule controls (top bar: aspect ratio `3:4`/`4:5`/`1:1`/`9:16`, `RAW`, flash, settings; bottom deck: Auto Frame + SF Mono telemetry capsule, `60x60` Manual & Flip/Scene circles, glass-bezel shutter), **Auto Frame Vision Coach** (`AutoFrameVisionService` throttled to 4 Hz on a background queue + pure `CompositionAnalyzer` + hidden Settings debug toggle), floating glass **Manual Controls drawer** (`ManualControlsSheet`) leaving the live preview unblurred above it, and graceful Camera/Photos permission screen (`PermissionFallbackView`).
    - *Future work:* Live **Focus Peaking** overlay is deferred until a dedicated Metal `MTKView` live preview shader pipeline replaces `AVCaptureVideoPreviewLayer`.
-2. **Film Picker (`FRAMEWORK/Features/FilmPicker/`)**: Live Core Image + Metal preview on the captured photo with `Original` + 3 analog film looks (**Color Negative**, **Portrait 400**, **Mono**) and strength slider.
-3. **Camera Roll Save (`FRAMEWORK/Services/Export/CameraRollExporter.swift`)**: Full-resolution render saved to Photos via `PHPhotoLibrary`.
-4. **Unit Tests (`FRAMEWORKTests/`)**: Baseline unit tests for aspect ratio cropping, telemetry formatting, film look catalog, and Core Image / Metal rendering.
-5. **Cloud macOS Build (`.github/workflows/ios-build.yml`)**: Automated GitHub Actions workflow on `macos-latest` that generates the project with XcodeGen, builds for the iOS Simulator, runs `FRAMEWORKTests`, and uploads full build/test logs as an artifact.
+3. **Film Picker (`FRAMEWORK/Features/FilmPicker/`)**: Edge-to-edge live Core Image + Metal developed photo canvas under floating glass top & bottom toolbars with `Original` + 3 analog film looks (**Color Negative**, **Portrait 400**, **Mono**), strength slider, hold-to-compare pill, and Camera Roll save. *(Note: The standalone Editor screen is not yet implemented and will adopt `GlassPanel` floating toolbars when built.)*
+4. **Camera Roll Save (`FRAMEWORK/Services/Export/CameraRollExporter.swift`)**: Full-resolution render saved to Photos via `PHPhotoLibrary`.
+5. **Unit Tests (`FRAMEWORKTests/`)**: Pure unit tests for `GlassRenderPath` (Reduce Transparency / iOS 26 / iOS 16–25 resolution), `CompositionAnalyzer` (10 fixture tests), aspect ratio cropping, telemetry formatting, manual focus clamping, and film look catalog.
+6. **Cloud macOS Builds (`.github/workflows/`)**: `ios-build.yml` (iOS Simulator compile + `FRAMEWORKTests`) and independent `build-ipa.yml` (unsigned `arm64` `FRAMEWORK.ipa` artifact `FRAMEWORK-unsigned-ipa`).
 
 ---
 
@@ -77,4 +83,10 @@ The iOS Simulator cannot exercise camera hardware, sensor RAW pipelines, optical
   - [ ] Flip to the front camera (`LENS`) and verify Vision face/saliency boxes are not horizontally mirrored.
 - [ ] **My Frame Live Tracking Performance (Phase 2 Step C):** Verify sustained frame rate, smooth tracking, and loss recovery during `VNTrackObjectRequest` live tracking.
 - [ ] **Metal Shader Export, Unit Test & Memory Pressure:** Run `testFilmRenderEngineOutputsCroppedImageForAllPhase1Looks` on a physical iPhone (skipped on Simulator via `XCTSkip`) and verify full-resolution (12MP / 48MP) `AnalogFilmProcessor` Metal rendering saves cleanly to Camera Roll without memory spikes or orientation rotation bugs.
-- [ ] **Haptic Calibration:** Verify light shutter, alignment, and slider haptics feel restrained and responsive on physical Taptic Engine hardware.
+- [ ] **Liquid Glass UI & Accessibility (Phase 3A):**
+  - [ ] On **iOS 16–25** (e.g., iPhone 14): Verify `.ultraThinMaterial` + `1px` `15%` white hairline + top specular inner highlight remain legible over both bright sunlit scenes and dark indoor shadows.
+  - [ ] On **iOS 26+** (when built with Xcode 26 / Swift 6.2+): Verify native `.glassEffect(...)` and `GlassEffectContainer` morph smoothly without visual clipping or tint washing out white SF Mono telemetry.
+  - [ ] Enable **iOS Settings → Accessibility → Display & Text Size → Reduce Transparency** and confirm every glass panel across Camera, Manual Controls, Settings, Film Picker, and Permission Fallback switches cleanly to solid `#1A1A1A` with crisp borders.
+  - [ ] Open **Manual Controls** over the live camera preview and verify the live feed above the floating drawer stays completely sharp/unblurred, adjusts in real time when dragging Focus / ISO / EV, and dismisses via drag-down, `×`, or tapping the live preview above.
+  - [ ] Confirm touch targets (Aspect Ratio capsule, `RAW`, Flash, Settings, Auto Frame, Manual, Shutter, Flip/Scene, Film Picker Retake/Carousel/Save) feel comfortable and never clip on smaller screens (e.g. 375pt / 390pt widths).
+- [ ] **Haptic Calibration:** Verify light shutter, alignment, mode-change, and slider haptics feel restrained and responsive on physical Taptic Engine hardware.

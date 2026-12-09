@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Restrained analog rangefinder shutter release button.
-/// Gently glows warm amber (#E8A33D) when the frame is aligned.
+/// Restrained analog rangefinder shutter release button with floating glass bezel.
+/// Gently glows warm amber (#E8A33D) only when the frame is aligned.
 struct FilmShutterButton: View {
     let isAligned: Bool
     let isCapturing: Bool
@@ -13,21 +13,27 @@ struct FilmShutterButton: View {
     var body: some View {
         Button(action: action) {
             ZStack {
-                // Restrained safelight amber halo when aligned
+                // Restrained safelight amber halo strictly when aligned
                 if isAligned {
                     Circle()
                         .fill(MinimalFilmTheme.amber.opacity(glowBreath))
-                        .frame(width: 82, height: 82)
+                        .frame(width: 86, height: 86)
                         .blur(radius: 10)
                 }
 
-                // Precision machined outer bezel
+                // Translucent outer glass housing
+                Circle()
+                    .fill(Color.clear)
+                    .frame(width: 78, height: 78)
+                    .glassCircle(isActive: isAligned, isInteractive: true)
+
+                // Precision machined outer bezel ring (amber when aligned, warm white otherwise)
                 Circle()
                     .strokeBorder(
-                        isAligned ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.85),
-                        lineWidth: 2.2
+                        isAligned ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.90),
+                        lineWidth: 2.4
                     )
-                    .frame(width: 74, height: 74)
+                    .frame(width: 76, height: 76)
 
                 // Tactile inner shutter cap
                 Circle()
@@ -35,9 +41,9 @@ struct FilmShutterButton: View {
                     .frame(width: isPressed || isCapturing ? 54 : 60, height: isPressed || isCapturing ? 54 : 60)
                     .animation(MinimalFilmTheme.springSubtle, value: isPressed)
                     .animation(MinimalFilmTheme.springSubtle, value: isCapturing)
-                    .animation(MinimalFilmTheme.springCalm, value: isAligned)
+                    .animation(MinimalFilmTheme.springGlass, value: isAligned)
             }
-            .frame(width: 84, height: 84)
+            .frame(width: 86, height: 86)
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("framework_shutter_button")

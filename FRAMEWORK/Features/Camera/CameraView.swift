@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// Camera Screen: calm Minimal Film viewfinder with dynamically balanced framing,
-/// aspect ratio switcher (3:4, 4:5, 1:1, 9:16), Auto Frame Vision composition coach,
-/// manual focus & exposure drawer, hidden Settings Vision debug overlay, and permission fallback screen.
+/// Camera Screen (Phase 3A Liquid Glass): full-bleed edge-to-edge viewfinder beneath
+/// floating glass capsule controls with generous spacing and larger touch targets,
+/// plus a floating glass Manual Controls drawer that leaves the live preview unblurred above it.
 struct CameraView: View {
     @ObservedObject var viewModel: CameraViewModel
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let onCaptured: (CapturedShot) -> Void
 
-    @State private var topBarHeight: CGFloat = 46
-    @State private var bottomDeckHeight: CGFloat = 152
+    @State private var topBarGlobalMaxY: CGFloat = 0
+    @State private var bottomDeckGlobalMinY: CGFloat = 0
 
     var body: some View {
         Group {
@@ -42,9 +43,6 @@ struct CameraView: View {
                 viewModel.refreshPermissionAndStart()
             }
         }
-        .sheet(isPresented: $viewModel.showManualControls) {
-            ManualControlsSheet(viewModel: viewModel)
-        }
         .sheet(isPresented: $viewModel.showSettings) {
             CameraSettingsSheet(viewModel: viewModel)
         }
@@ -58,71 +56,79 @@ struct CameraView: View {
         }
     }
 
-    // MARK: - Main Camera Viewfinder + 1:1 Sensor-Aligned Auto Frame Overlay
+    // MARK: - Full-Bleed Viewfinder Under Floating Glass Capsules
 
     private var cameraInterface: some View {
-        GeometryReader { outerGeo in
-            let safeTop = outerGeo.safeAreaInsets.top
-            let safeBottom = outerGeo.safeAreaInsets.bottom
-            let fullSize = CGSize(
-                width: outerGeo.size.width,
-                height: outerGeo.size.height + safeTop + safeBottom
-            )
-            let topReserved = safeTop + 8 + topBarHeight
-            let bottomReserved = safeBottom + 14 + bottomDeckHeight
-            let frameRect = CameraLayoutMetrics.viewportRect(
-                in: fullSize,
-                aspectRatio: viewModel.aspectRatio,
-                topReserved: topReserved,
-                bottomReserved: bottomReserved
-            )
-            let actualViewportRatio = frameRect.height > 0 ? (frameRect.width / frameRect.height) : viewModel.aspectRatio.ratio
+        ZStack {
+            // 1. True Full-Bleed Edge-to-Edge Live Viewfinder + Subtle Aspect Framing + Auto Frame Overlay
+            GeometryReader { fullGeo in
+                let fullSize = fullGeo.size
+                let fullScreenRect = CGRect(origin: .zero, size: fullSize)
+                let fullScreenRatio = fullSize.height > 0 ? (fullSize.width / fullSize.height) : AspectRatioOption.nineSixteen.ratio
+                let globalFrame = fullGeo.frame(in: .global)
+                let topReserved = topBarGlobalMaxY > globalFrame.minY
+                    ? max(topBarGlobalMaxY - globalFrame.minY, 88)
+                    : 108
+                let bottomReserved = bottomDeckGlobalMinY > globalFrame.minY && globalFrame.maxY > bottomDeckGlobalMinY
+                    ? max(globalFrame.maxY - bottomDeckGlobalMinY, 176)
+                    : 204
+                let cropRect = CameraLayoutMetrics.viewportRect(
+                    in: fullSize,
+                    aspectRatio: viewModel.aspectRatio,
+                    topReserved: topReserved,
+                    bottomReserved: bottomReserved
+                )
 
-            ZStack {
-                MinimalFilmTheme.background.ignoresSafeArea()
-
-                // 1 & 2. Unified full-screen coordinate space so CameraPreviewView, gate hairlines,
-                // Auto Frame overlay, and tap-to-focus share the exact same origin on real devices.
                 ZStack {
                     CameraPreviewView(cameraService: viewModel.cameraService)
-                        .frame(width: max(frameRect.width, 1), height: max(frameRect.height, 1))
+                        .frame(width: fullSize.width, height: fullSize.height)
                         .clipped()
-                        .position(x: frameRect.midX, y: frameRect.midY)
 
-                    // Thin 1px viewfinder gate border
-                    Rectangle()
-                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
-                        .frame(width: frameRect.width, height: frameRect.height)
-                        .position(x: frameRect.midX, y: frameRect.midY)
-                        .allowsHitTesting(false)
+                    // Translucent aspect-ratio crop framing outside active crop (keeps live preview visible behind glass)
+                    if viewModel.aspectRatio != .nineSixteen {
+                        ViewfinderCropMaskShape(hole: cropRect)
+                            .fill(
+                                MinimalFilmTheme.background.opacity(reduceTransparency ? 0.88 : 0.48),
+                                style: FillStyle(eoFill: true)
+                            )
+                            .allowsHitTesting(false)
+                            .animation(MinimalFilmTheme.springGlass, value: cropRect)
 
-                    // Subtle rule-of-thirds composition hairlines
+                        Rectangle()
+                            .strokeBorder(Color.white.opacity(0.18), lineWidth: 1)
+                            .frame(width: cropRect.width, height: cropRect.height)
+                            .position(x: cropRect.midX, y: cropRect.midY)
+                            .allowsHitTesting(false)
+                            .animation(MinimalFilmTheme.springGlass, value: cropRect)
+                    }
+
+                    // Subtle rule-of-thirds composition hairlines inside active crop
                     if viewModel.showGrid {
-                        MinimalGridShape(rect: frameRect)
-                            .stroke(Color.white.opacity(0.10), lineWidth: 0.75)
+                        MinimalGridShape(rect: cropRect)
+                            .stroke(Color.white.opacity(0.11), lineWidth: 0.75)
                             .allowsHitTesting(false)
                     }
 
                     // Auto Frame Vision Suggestion + Optional Debug Detections
                     if viewModel.isAutoFrameEnabled {
                         AutoFrameOverlayView(
-                            viewportRect: frameRect,
+                            previewRect: fullScreenRect,
+                            hintTopInset: topReserved + 12,
                             suggestion: viewModel.suggestion,
                             showDebugDetections: viewModel.showVisionDebugOverlay
                         )
                     } else {
-                        // Subtle idle rangefinder corner ticks when Auto Frame is off
                         ViewfinderCornersShape(armRatio: 0.07)
                             .stroke(
                                 MinimalFilmTheme.textPrimary.opacity(0.32),
                                 style: StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round)
                             )
-                            .frame(width: max(frameRect.width - 28, 40), height: max(frameRect.height - 28, 40))
-                            .position(x: frameRect.midX, y: frameRect.midY)
+                            .frame(width: max(cropRect.width - 28, 40), height: max(cropRect.height - 28, 40))
+                            .position(x: cropRect.midX, y: cropRect.midY)
                             .allowsHitTesting(false)
                     }
 
-                    // Tap-to-focus minimal hairline square
+                    // Tap-to-focus minimal hairline reticle
                     if let pt = viewModel.focusPoint {
                         RoundedRectangle(cornerRadius: 4, style: .continuous)
                             .strokeBorder(MinimalFilmTheme.amber, lineWidth: 1.25)
@@ -132,252 +138,301 @@ struct CameraView: View {
                             .allowsHitTesting(false)
                     }
                 }
-                .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .gesture(
                     SpatialTapGesture()
                         .onEnded { tap in
-                            guard frameRect.contains(tap.location) else { return }
+                            // Tapping live preview above the Manual Controls drawer dismisses it cleanly
+                            if viewModel.showManualControls {
+                                HapticsManager.shared.tap()
+                                withAnimation(MinimalFilmTheme.springGlass) {
+                                    viewModel.showManualControls = false
+                                }
+                                return
+                            }
                             let norm = CGPoint(
-                                x: (tap.location.x - frameRect.minX) / max(frameRect.width, 1),
-                                y: (tap.location.y - frameRect.minY) / max(frameRect.height, 1)
+                                x: min(max(tap.location.x / max(fullSize.width, 1), 0), 1),
+                                y: min(max(tap.location.y / max(fullSize.height, 1), 0), 1)
                             )
                             viewModel.focus(normalized: norm, viewLocation: tap.location)
                         }
                 )
+                .onAppear {
+                    viewModel.updateViewportRatio(fullScreenRatio)
+                }
+                .onChange(of: fullScreenRatio) { newRatio in
+                    viewModel.updateViewportRatio(newRatio)
+                }
+            }
+            .ignoresSafeArea()
 
-                // 3. Brief mechanical dark shutter curtain dip
-                MinimalFilmTheme.background
-                    .opacity(viewModel.shutterCurtainOpacity)
-                    .ignoresSafeArea()
-                    .allowsHitTesting(false)
+            // 2. Brief mechanical dark shutter curtain dip
+            MinimalFilmTheme.background
+                .opacity(viewModel.shutterCurtainOpacity)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
 
-                // 4. Minimal Floating Blur Panels with Measured Heights
-                VStack(spacing: 0) {
-                    topBar
-                        .background(
-                            GeometryReader { g in
-                                Color.clear.preference(key: TopBarHeightKey.self, value: g.size.height)
-                            }
-                        )
-                        .padding(.horizontal, 18)
-                        .padding(.top, 8)
+            // 3. Safe-Area-Respecting Floating Glass Top Bar + Bottom Deck OR Floating Glass Manual Controls Sheet
+            VStack(spacing: 0) {
+                topBar
+                    .background(
+                        GeometryReader { g in
+                            Color.clear.preference(key: TopBarGlobalMaxYKey.self, value: g.frame(in: .global).maxY)
+                        }
+                    )
+                    .padding(.horizontal, 14)
+                    .padding(.top, 8)
 
-                    Spacer()
+                Spacer()
 
+                if viewModel.showManualControls {
+                    ManualControlsSheet(viewModel: viewModel) {
+                        withAnimation(MinimalFilmTheme.springGlass) {
+                            viewModel.showManualControls = false
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 10)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                } else {
                     bottomDeck
                         .background(
                             GeometryReader { g in
-                                Color.clear.preference(key: BottomDeckHeightKey.self, value: g.size.height)
+                                Color.clear.preference(key: BottomDeckGlobalMinYKey.self, value: g.frame(in: .global).minY)
                             }
                         )
-                        .padding(.horizontal, 18)
+                        .padding(.horizontal, 14)
                         .padding(.bottom, 14)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
-            .onAppear {
-                viewModel.updateViewportRatio(actualViewportRatio)
-            }
-            .onChange(of: actualViewportRatio) { newRatio in
-                viewModel.updateViewportRatio(newRatio)
-            }
-            .onPreferenceChange(TopBarHeightKey.self) { h in
-                if h > 0 { topBarHeight = h }
-            }
-            .onPreferenceChange(BottomDeckHeightKey.self) { h in
-                if h > 0 { bottomDeckHeight = h }
-            }
+            .animation(MinimalFilmTheme.springGlass, value: viewModel.showManualControls)
+        }
+        .onPreferenceChange(TopBarGlobalMaxYKey.self) { maxY in
+            if maxY > 0 { topBarGlobalMaxY = maxY }
+        }
+        .onPreferenceChange(BottomDeckGlobalMinYKey.self) { minY in
+            if minY > 0 { bottomDeckGlobalMinY = minY }
         }
     }
 
-    // MARK: - Top Translucent Bar
+    // MARK: - Top Floating Glass Capsules (Aspect Ratio, RAW, Flash, Settings)
 
     private var topBar: some View {
-        HStack(spacing: 8) {
-            FrameworkLogoView(size: 20, showWordmark: false)
-                .frame(width: 36, height: 36)
-                .filmGlass(cornerRadius: 12)
+        GlassPanelContainer(spacing: 8) {
+            HStack(spacing: 8) {
+                // Aspect Ratio Floating Glass Capsule (44pt total height, generous touch targets)
+                HStack(spacing: 2) {
+                    ForEach(AspectRatioOption.allCases) { option in
+                        let isSelected = viewModel.aspectRatio == option
+                        Button {
+                            viewModel.selectAspectRatio(option)
+                        } label: {
+                            Text(option.label)
+                                .font(MinimalFilmTheme.mono(11, weight: isSelected ? .semibold : .regular))
+                                .foregroundColor(isSelected ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary.opacity(0.88))
+                                .padding(.horizontal, 7.5)
+                                .frame(height: 36)
+                                .background(
+                                    Capsule()
+                                        .fill(isSelected ? MinimalFilmTheme.amber : Color.clear)
+                                )
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("aspect_\(option.label)")
+                    }
+                }
+                .padding(4)
+                .glassCapsule()
 
-            HStack(spacing: 2) {
-                ForEach(AspectRatioOption.allCases) { option in
-                    let isSelected = viewModel.aspectRatio == option
+                Spacer(minLength: 2)
+
+                HStack(spacing: 8) {
+                    // RAW Floating Glass Capsule
                     Button {
-                        viewModel.selectAspectRatio(option)
+                        withAnimation(MinimalFilmTheme.springGlass) {
+                            viewModel.toggleRAW()
+                        }
                     } label: {
-                        Text(option.label)
-                            .font(MinimalFilmTheme.mono(11, weight: isSelected ? .semibold : .regular))
-                            .foregroundColor(isSelected ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.75))
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 6)
-                            .background(
-                                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                                    .fill(isSelected ? MinimalFilmTheme.amber.opacity(0.14) : Color.clear)
-                            )
+                        Text("RAW")
+                            .font(MinimalFilmTheme.mono(11, weight: .semibold))
+                            .foregroundColor(viewModel.settings.isRAWEnabled ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.78))
+                            .padding(.horizontal, 11)
+                            .frame(height: MinimalFilmTheme.minTouchTarget)
+                            .glassCapsule(isActive: viewModel.settings.isRAWEnabled, isInteractive: true)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityIdentifier("aspect_\(option.label)")
+
+                    // Flash Floating Glass Circle (44x44)
+                    Button {
+                        withAnimation(MinimalFilmTheme.springGlass) {
+                            viewModel.cycleFlash()
+                        }
+                    } label: {
+                        Image(systemName: viewModel.settings.flash.symbolName)
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(viewModel.settings.flash == .off ? MinimalFilmTheme.textPrimary.opacity(0.78) : MinimalFilmTheme.amber)
+                            .frame(width: MinimalFilmTheme.minTouchTarget, height: MinimalFilmTheme.minTouchTarget)
+                            .glassCircle(isActive: viewModel.settings.flash != .off, isInteractive: true)
+                    }
+                    .buttonStyle(.plain)
+
+                    // Settings Floating Glass Circle (44x44, houses hidden Vision debug toggle)
+                    Button {
+                        HapticsManager.shared.tap()
+                        viewModel.showSettings = true
+                    } label: {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(viewModel.showVisionDebugOverlay ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.78))
+                            .frame(width: MinimalFilmTheme.minTouchTarget, height: MinimalFilmTheme.minTouchTarget)
+                            .glassCircle(isActive: viewModel.showVisionDebugOverlay, isInteractive: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("camera_settings_button")
                 }
             }
-            .padding(3)
-            .filmGlass(cornerRadius: 13)
-
-            Spacer()
-
-            Button {
-                viewModel.toggleRAW()
-            } label: {
-                Text("RAW")
-                    .font(MinimalFilmTheme.mono(10.5, weight: .semibold))
-                    .foregroundColor(viewModel.settings.isRAWEnabled ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
-                    .padding(.horizontal, 9)
-                    .frame(height: 36)
-                    .filmGlass(cornerRadius: 12, isActive: viewModel.settings.isRAWEnabled)
-            }
-            .buttonStyle(.plain)
-
-            Button {
-                viewModel.cycleFlash()
-            } label: {
-                Image(systemName: viewModel.settings.flash.symbolName)
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(viewModel.settings.flash == .off ? MinimalFilmTheme.textSecondary : MinimalFilmTheme.amber)
-                    .frame(width: 36, height: 36)
-                    .filmGlass(cornerRadius: 12, isActive: viewModel.settings.flash != .off)
-            }
-            .buttonStyle(.plain)
-
-            // Settings button (contains hidden Vision Detection Debug toggle)
-            Button {
-                HapticsManager.shared.tap()
-                viewModel.showSettings = true
-            } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundColor(viewModel.showVisionDebugOverlay ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
-                    .frame(width: 36, height: 36)
-                    .filmGlass(cornerRadius: 12, isActive: viewModel.showVisionDebugOverlay)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("camera_settings_button")
         }
     }
 
-    // MARK: - Bottom Deck (SF Mono Telemetry + Auto Frame Pill + Shutter)
+    // MARK: - Bottom Floating Glass Deck (Auto Frame + Telemetry Capsule & Generously Spaced Shutter Row)
 
     private var bottomDeck: some View {
-        VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                // Auto Frame Vision Coach Toggle Pill
-                Button {
-                    viewModel.toggleAutoFrame()
-                } label: {
-                    HStack(spacing: 5) {
-                        Image(systemName: "viewfinder")
-                            .font(.system(size: 11, weight: .semibold))
-                        Text("AUTO FRAME")
-                            .font(MinimalFilmTheme.mono(10, weight: .semibold))
+        GlassPanelContainer(spacing: 14) {
+            VStack(spacing: 14) {
+                // Floating Glass Telemetry & Auto Frame Capsule
+                HStack(spacing: 12) {
+                    Button {
+                        viewModel.toggleAutoFrame()
+                    } label: {
+                        HStack(spacing: 6) {
+                            Image(systemName: "viewfinder")
+                                .font(.system(size: 12, weight: .semibold))
+                            Text("AUTO FRAME")
+                                .font(MinimalFilmTheme.mono(10.5, weight: .semibold))
+                        }
+                        .foregroundColor(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary)
+                        .padding(.horizontal, 12)
+                        .frame(height: 34)
+                        .background(
+                            Capsule()
+                                .fill(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.amber : Color.white.opacity(0.10))
+                        )
                     }
-                    .foregroundColor(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.amber : MinimalFilmTheme.surfaceSubtle)
-                    )
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("camera_auto_frame_toggle")
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("camera_auto_frame_toggle")
 
-                Spacer(minLength: 4)
+                    Spacer(minLength: 4)
 
-                HStack(spacing: 6) {
-                    Text(viewModel.settings.formattedISO)
-                    Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
-                    Text("\(viewModel.settings.formattedShutter)s")
-                    Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
-                    Text(viewModel.settings.formattedAperture)
-                    if !viewModel.settings.isAutoFocus {
+                    HStack(spacing: 7) {
+                        Text(viewModel.settings.formattedISO)
                         Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
-                        Text(viewModel.settings.formattedFocus)
-                            .foregroundColor(MinimalFilmTheme.amber)
+                        Text("\(viewModel.settings.formattedShutter)s")
+                        Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
+                        Text(viewModel.settings.formattedAperture)
+                        if !viewModel.settings.isAutoFocus {
+                            Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
+                            Text(viewModel.settings.formattedFocus)
+                                .foregroundColor(MinimalFilmTheme.amber)
+                        }
                     }
-                }
-                .font(MinimalFilmTheme.mono(10.5, weight: .medium))
-                .foregroundColor(MinimalFilmTheme.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.82)
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius, isActive: viewModel.isAutoFrameEnabled)
-
-            HStack {
-                Button {
-                    HapticsManager.shared.tap()
-                    viewModel.showManualControls = true
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: "slider.horizontal.3")
-                            .font(.system(size: 15, weight: .medium))
-                        Text("MANUAL")
-                            .font(MinimalFilmTheme.mono(9, weight: .semibold))
-                    }
-                    .foregroundColor(
-                        viewModel.settings.hasManualOverrides
-                            ? MinimalFilmTheme.amber
-                            : MinimalFilmTheme.textPrimary
-                    )
-                    .frame(width: 58, height: 54)
-                    .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius, isActive: viewModel.settings.hasManualOverrides)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("framework_manual_button")
-
-                Spacer()
-
-                FilmShutterButton(
-                    isAligned: viewModel.isFrameAligned,
-                    isCapturing: viewModel.isCapturing
-                ) {
-                    viewModel.capture(onCaptured: onCaptured)
-                }
-
-                Spacer()
-
-                Button {
-                    viewModel.flipOrCycleScene()
-                } label: {
-                    VStack(spacing: 3) {
-                        Image(systemName: viewModel.cameraService.isUsingSimulatorFeed ? "photo.on.rectangle" : "arrow.triangle.2.circlepath")
-                            .font(.system(size: 15, weight: .medium))
-                        Text(viewModel.cameraService.isUsingSimulatorFeed ? "SCENE" : "LENS")
-                            .font(MinimalFilmTheme.mono(9, weight: .semibold))
-                    }
+                    .font(MinimalFilmTheme.mono(11, weight: .medium))
                     .foregroundColor(MinimalFilmTheme.textPrimary)
-                    .frame(width: 58, height: 54)
-                    .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.82)
                 }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("framework_flip_button")
+                .padding(.horizontal, 8)
+                .padding(.trailing, 8)
+                .frame(height: 46)
+                .glassCapsule(isActive: viewModel.isAutoFrameEnabled)
+
+                // Generously Spaced Floating Glass Shutter Deck
+                HStack {
+                    // Manual Controls Glass Circle (58x58 touch target)
+                    Button {
+                        HapticsManager.shared.selection()
+                        withAnimation(MinimalFilmTheme.springGlass) {
+                            viewModel.showManualControls = true
+                        }
+                    } label: {
+                        VStack(spacing: 3) {
+                            Image(systemName: "slider.horizontal.3")
+                                .font(.system(size: 16, weight: .medium))
+                            Text("MANUAL")
+                                .font(MinimalFilmTheme.mono(8.5, weight: .semibold))
+                        }
+                        .foregroundColor(
+                            viewModel.settings.hasManualOverrides
+                                ? MinimalFilmTheme.amber
+                                : MinimalFilmTheme.textPrimary
+                        )
+                        .frame(width: 60, height: 60)
+                        .glassCircle(isActive: viewModel.settings.hasManualOverrides, isInteractive: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("framework_manual_button")
+
+                    Spacer()
+
+                    FilmShutterButton(
+                        isAligned: viewModel.isFrameAligned,
+                        isCapturing: viewModel.isCapturing
+                    ) {
+                        viewModel.capture(onCaptured: onCaptured)
+                    }
+
+                    Spacer()
+
+                    // Flip Lens / Cycle Simulator Scene Glass Circle (60x60 touch target)
+                    Button {
+                        withAnimation(MinimalFilmTheme.springGlass) {
+                            viewModel.flipOrCycleScene()
+                        }
+                    } label: {
+                        VStack(spacing: 3) {
+                            Image(systemName: viewModel.cameraService.isUsingSimulatorFeed ? "photo.on.rectangle" : "arrow.triangle.2.circlepath")
+                                .font(.system(size: 16, weight: .medium))
+                            Text(viewModel.cameraService.isUsingSimulatorFeed ? "SCENE" : "LENS")
+                                .font(MinimalFilmTheme.mono(8.5, weight: .semibold))
+                        }
+                        .foregroundColor(MinimalFilmTheme.textPrimary)
+                        .frame(width: 60, height: 60)
+                        .glassCircle(isInteractive: true)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("framework_flip_button")
+                }
+                .padding(.horizontal, 12)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius)
         }
     }
 }
 
-private struct TopBarHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 46
+private struct TopBarGlobalMaxYKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
     }
 }
 
-private struct BottomDeckHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 152
+private struct BottomDeckGlobalMinYKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = max(value, nextValue())
+        let next = nextValue()
+        if next > 0 {
+            value = value == 0 ? next : min(value, next)
+        }
+    }
+}
+
+private struct ViewfinderCropMaskShape: Shape {
+    let hole: CGRect
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.addRect(rect)
+        p.addRect(hole)
+        return p
     }
 }
 

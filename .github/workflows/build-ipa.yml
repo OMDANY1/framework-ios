@@ -37,6 +37,15 @@ jobs:
           echo "Selecting newest Xcode: $BEST_XCODE"
           sudo xcode-select -s "$BEST_XCODE"
           xcodebuild -version
+          swift --version
+          echo "iOS SDK version: $(xcrun --sdk iphoneos --show-sdk-version)"
+          swift - <<'SWIFT'
+          #if compiler(>=6.2)
+          print("GlassPanel compile path: iOS 26+ Liquid Glass (#if compiler(>=6.2) ACTIVE) + iOS 16-25 runtime fallback")
+          #else
+          print("GlassPanel compile path: iOS 16-25 material fallback ONLY (#if compiler(>=6.2) skipped)")
+          #endif
+          SWIFT
 
       - name: Locate FRAMEWORK project directory
         id: locate

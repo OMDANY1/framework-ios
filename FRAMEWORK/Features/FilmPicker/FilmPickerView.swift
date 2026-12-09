@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// Phase 1 Film Picker: presented immediately after capture with live preview on the real photo,
-/// 3 analog film looks (Color Negative, Portrait 400, Mono), intensity dial, hold-to-compare,
-/// and full-resolution Save to Camera Roll.
+/// Film Picker (Phase 3A Liquid Glass): photo displayed edge-to-edge under floating glass
+/// top & bottom toolbars, keeping warm amber (#E8A33D) strictly for active look selection and primary CTA.
 struct FilmPickerView: View {
     @StateObject private var viewModel: FilmPickerViewModel
     let onDismiss: () -> Void
@@ -24,28 +23,47 @@ struct FilmPickerView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .top) {
+        ZStack {
+            MinimalFilmTheme.background.ignoresSafeArea()
+
+            // 1. Edge-to-Edge Live Developed Photo Canvas (Hold anywhere to compare original)
+            photoCanvas
+                .ignoresSafeArea()
+
+            // 2. Floating Glass Top Bar, Compare Pill & Bottom Film Tray
             VStack(spacing: 0) {
                 headerBar
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, 16)
                     .padding(.top, 10)
+
+                Spacer()
+
+                // Floating Glass Hold-to-Compare Capsule above tray
+                Text(viewModel.isComparingOriginal ? "ORIGINAL" : "HOLD TO COMPARE")
+                    .font(MinimalFilmTheme.mono(10, weight: .semibold))
+                    .tracking(0.8)
+                    .foregroundColor(viewModel.isComparingOriginal ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.90))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 7)
+                    .glassCapsule(isActive: viewModel.isComparingOriginal)
                     .padding(.bottom, 12)
+                    .allowsHitTesting(false)
+                    .animation(MinimalFilmTheme.springSubtle, value: viewModel.isComparingOriginal)
 
-                // Live GPU-Developed Photo Canvas (Hold anywhere to compare original)
-                photoCanvas
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .padding(.horizontal, 18)
-                    .padding(.bottom, 16)
-
-                // Calm Darkroom Film Tray
+                // Floating Glass Bottom Film Toolbar
                 filmTray
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
             }
-            .background(MinimalFilmTheme.background.ignoresSafeArea())
 
+            // 3. Floating Glass Toast Banner
             if let toast = viewModel.toastMessage {
-                FilmToastBanner(message: toast, isError: viewModel.toastIsError)
-                    .padding(.top, 64)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                VStack {
+                    FilmToastBanner(message: toast, isError: viewModel.toastIsError)
+                        .padding(.top, 70)
+                    Spacer()
+                }
+                .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .onAppear {
@@ -68,117 +86,115 @@ struct FilmPickerView: View {
         }
     }
 
-    // MARK: - Minimal Top Bar
-
-    private var headerBar: some View {
-        HStack {
-            Button {
-                HapticsManager.shared.tap()
-                onDismiss()
-            } label: {
-                HStack(spacing: 5) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .semibold))
-                    Text("Retake")
-                        .font(MinimalFilmTheme.caption(13, weight: .medium))
-                }
-                .foregroundColor(MinimalFilmTheme.textPrimary)
-                .padding(.horizontal, 12)
-                .frame(height: 36)
-                .filmSurface(cornerRadius: 12)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("filmpicker_retake_button")
-
-            Spacer()
-
-            VStack(spacing: 2) {
-                Text(viewModel.selectedLook?.name ?? "Original")
-                    .font(MinimalFilmTheme.headline(14, weight: .semibold))
-                    .foregroundColor(MinimalFilmTheme.textPrimary)
-
-                Text(viewModel.shot.settings.telemetrySummary)
-                    .font(MinimalFilmTheme.mono(10, weight: .regular))
-                    .foregroundColor(MinimalFilmTheme.textSecondary)
-            }
-
-            Spacer()
-
-            // RAW / Ratio indicator pill
-            Text(viewModel.shot.isRAW ? "RAW" : viewModel.shot.aspectRatio.label)
-                .font(MinimalFilmTheme.mono(11, weight: .semibold))
-                .foregroundColor(viewModel.shot.isRAW ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
-                .padding(.horizontal, 10)
-                .frame(height: 36)
-                .filmSurface(cornerRadius: 12, isActive: viewModel.shot.isRAW)
-        }
-    }
-
-    // MARK: - Live Developed Photo Preview
+    // MARK: - Edge-to-Edge Photo Canvas
 
     private var photoCanvas: some View {
-        ZStack(alignment: .bottom) {
-            GeometryReader { geo in
-                ZStack {
-                    MinimalFilmTheme.surface
-                    if let img = (viewModel.isComparingOriginal ? viewModel.originalImage : viewModel.previewImage) ?? viewModel.originalImage {
-                        Image(uiImage: img)
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(maxWidth: geo.size.width, maxHeight: geo.size.height)
-                            .clipShape(RoundedRectangle(cornerRadius: MinimalFilmTheme.cornerRadius, style: .continuous))
-                    } else {
-                        ProgressView()
-                            .tint(MinimalFilmTheme.amber)
-                    }
+        GeometryReader { geo in
+            ZStack {
+                MinimalFilmTheme.background
+                if let img = (viewModel.isComparingOriginal ? viewModel.originalImage : viewModel.previewImage) ?? viewModel.originalImage {
+                    Image(uiImage: img)
+                        .resizable()
+                        .aspectRatio(contentMode: viewModel.shot.aspectRatio == .nineSixteen ? .fill : .fit)
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                } else {
+                    ProgressView()
+                        .tint(MinimalFilmTheme.amber)
                 }
-                .frame(width: geo.size.width, height: geo.size.height)
             }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { _ in
                         if !viewModel.isComparingOriginal {
                             HapticsManager.shared.selection()
-                            viewModel.isComparingOriginal = true
+                            withAnimation(MinimalFilmTheme.springSubtle) {
+                                viewModel.isComparingOriginal = true
+                            }
                         }
                     }
                     .onEnded { _ in
-                        viewModel.isComparingOriginal = false
+                        withAnimation(MinimalFilmTheme.springSubtle) {
+                            viewModel.isComparingOriginal = false
+                        }
                     }
             )
-
-            // Quiet compare indicator pill
-            Text(viewModel.isComparingOriginal ? "ORIGINAL" : "HOLD TO COMPARE")
-                .font(MinimalFilmTheme.mono(10, weight: .medium))
-                .tracking(0.8)
-                .foregroundColor(viewModel.isComparingOriginal ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.85))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .filmGlass(cornerRadius: 12, isActive: viewModel.isComparingOriginal)
-                .padding(.bottom, 12)
-                .allowsHitTesting(false)
         }
     }
 
-    // MARK: - Film Carousel & Save Tray
+    // MARK: - Floating Glass Top Bar
+
+    private var headerBar: some View {
+        GlassPanelContainer(spacing: 10) {
+            HStack(spacing: 10) {
+                Button {
+                    HapticsManager.shared.tap()
+                    onDismiss()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "chevron.left")
+                            .font(.system(size: 13, weight: .semibold))
+                        Text("Retake")
+                            .font(MinimalFilmTheme.caption(13, weight: .medium))
+                    }
+                    .foregroundColor(MinimalFilmTheme.textPrimary)
+                    .padding(.horizontal, 14)
+                    .frame(height: MinimalFilmTheme.minTouchTarget)
+                    .glassCapsule(isInteractive: true)
+                }
+                .buttonStyle(.plain)
+                .fixedSize(horizontal: true, vertical: false)
+                .accessibilityIdentifier("filmpicker_retake_button")
+
+                Spacer(minLength: 4)
+
+                VStack(spacing: 2) {
+                    Text(viewModel.selectedLook?.name ?? "Original")
+                        .font(MinimalFilmTheme.headline(13.5, weight: .semibold))
+                        .foregroundColor(MinimalFilmTheme.textPrimary)
+
+                    Text(viewModel.shot.settings.telemetrySummary)
+                        .font(MinimalFilmTheme.mono(9.5, weight: .regular))
+                        .foregroundColor(MinimalFilmTheme.textSecondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                .padding(.horizontal, 14)
+                .frame(height: MinimalFilmTheme.minTouchTarget)
+                .glassCapsule()
+
+                Spacer(minLength: 4)
+
+                Text(viewModel.shot.isRAW ? "RAW" : viewModel.shot.aspectRatio.label)
+                    .font(MinimalFilmTheme.mono(11, weight: .semibold))
+                    .foregroundColor(viewModel.shot.isRAW ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
+                    .padding(.horizontal, 12)
+                    .frame(height: MinimalFilmTheme.minTouchTarget)
+                    .glassCapsule(isActive: viewModel.shot.isRAW)
+                    .fixedSize(horizontal: true, vertical: false)
+            }
+        }
+    }
+
+    // MARK: - Floating Glass Film Toolbar
 
     private var filmTray: some View {
-        VStack(spacing: 16) {
-            // Look Strength Dial (shown when a film look is active)
+        VStack(spacing: 14) {
             if let look = viewModel.selectedLook {
-                VStack(spacing: 4) {
-                    FilmSlider(
-                        label: "\(look.name) Strength",
-                        value: Binding(
-                            get: { viewModel.strength * 100.0 },
-                            set: { viewModel.updateStrength($0 / 100.0) }
-                        ),
-                        range: 0...100,
-                        defaultValue: 85,
-                        formatter: { "\(Int(round($0)))%" }
-                    )
-                }
-                .padding(.horizontal, 20)
+                FilmSlider(
+                    label: "\(look.name) Strength",
+                    value: Binding(
+                        get: { viewModel.strength * 100.0 },
+                        set: { viewModel.updateStrength($0 / 100.0) }
+                    ),
+                    range: 0...100,
+                    defaultValue: 85,
+                    formatter: { "\(Int(round($0)))%" }
+                )
+                .padding(.horizontal, 18)
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
 
             // Horizontal Carousel: Original + 3 Phase-1 Analog Looks
@@ -190,7 +206,9 @@ struct FilmPickerView: View {
                         thumbnail: viewModel.thumbnails["original"] ?? viewModel.originalImage,
                         isSelected: viewModel.selectedLook == nil
                     ) {
-                        viewModel.selectLook(nil)
+                        withAnimation(MinimalFilmTheme.springGlass) {
+                            viewModel.selectLook(nil)
+                        }
                     }
 
                     ForEach(FilmLook.phase1Looks) { look in
@@ -200,38 +218,32 @@ struct FilmPickerView: View {
                             thumbnail: viewModel.thumbnails[look.id] ?? viewModel.originalImage,
                             isSelected: viewModel.selectedLook == look
                         ) {
-                            viewModel.selectLook(look)
+                            withAnimation(MinimalFilmTheme.springGlass) {
+                                viewModel.selectLook(look)
+                            }
                         }
                         .accessibilityIdentifier("film_look_\(look.id)")
                     }
                 }
-                .padding(.horizontal, 18)
+                .padding(.horizontal, 16)
                 .padding(.vertical, 2)
             }
 
-            // Save to Camera Roll CTA
             FilmActionButton(
                 title: viewModel.hasSavedCurrentLook ? "Saved to Camera Roll" : "Save to Camera Roll",
                 icon: viewModel.hasSavedCurrentLook ? "checkmark" : "arrow.down.to.line",
-                isPrimary: true,
+                isPrimary: !viewModel.hasSavedCurrentLook,
+                isActive: viewModel.hasSavedCurrentLook,
                 isLoading: viewModel.isSaving
             ) {
                 viewModel.saveToCameraRoll()
             }
-            .padding(.horizontal, 18)
-            .padding(.bottom, 18)
+            .padding(.horizontal, 16)
             .accessibilityIdentifier("filmpicker_save_button")
         }
-        .padding(.top, 16)
-        .background(
-            MinimalFilmTheme.surface
-                .overlay(
-                    Rectangle()
-                        .fill(MinimalFilmTheme.border)
-                        .frame(height: 1),
-                    alignment: .top
-                )
-        )
+        .padding(.vertical, 16)
+        .glassPanel(.roundedRect(MinimalFilmTheme.sheetRadius))
+        .animation(MinimalFilmTheme.springGlass, value: viewModel.selectedLook?.id)
     }
 }
 
@@ -256,35 +268,35 @@ private struct FilmStockCell: View {
                         MinimalFilmTheme.surfaceSubtle
                     }
 
-                    // Minimal film-stock code stamp (like 35mm film edge marking)
                     Text(code)
                         .font(MinimalFilmTheme.mono(8.5, weight: .semibold))
                         .foregroundColor(isSelected ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 3)
                         .background(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            Capsule()
                                 .fill(isSelected ? MinimalFilmTheme.amber : MinimalFilmTheme.background.opacity(0.75))
                         )
                         .padding(6)
                 }
-                .frame(width: 84, height: 102)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .frame(width: 84, height: 100)
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(
-                            isSelected ? MinimalFilmTheme.amber : MinimalFilmTheme.border,
-                            lineWidth: isSelected ? 1.6 : 1
+                            isSelected ? MinimalFilmTheme.amber : MinimalFilmTheme.glassBorder,
+                            lineWidth: isSelected ? 1.8 : 1
                         )
                 )
 
                 Text(name)
                     .font(MinimalFilmTheme.caption(11, weight: isSelected ? .semibold : .regular))
-                    .foregroundColor(isSelected ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
+                    .foregroundColor(isSelected ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.78))
                     .lineLimit(1)
             }
             .frame(width: 88)
-            .animation(MinimalFilmTheme.springSubtle, value: isSelected)
+            .scaleEffect(isSelected ? 1.03 : 1.0)
+            .animation(MinimalFilmTheme.springGlass, value: isSelected)
         }
         .buttonStyle(.plain)
     }

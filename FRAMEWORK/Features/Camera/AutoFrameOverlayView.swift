@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// Renders the calm Minimal Film Auto Frame composition suggestion (thin amber frame + short hint pill)
-/// and, when enabled via the hidden Settings debug toggle, raw Vision detections (saliency, faces, humans, horizon).
+/// Renders the Auto Frame composition suggestion (thin amber frame + floating glass hint pill)
+/// and, when enabled via Settings, raw Vision detections (saliency, faces, humans, horizon).
 struct AutoFrameOverlayView: View {
-    let viewportRect: CGRect
+    let previewRect: CGRect
+    let hintTopInset: CGFloat
     let suggestion: CompositionSuggestion
     let showDebugDetections: Bool
 
@@ -16,9 +17,9 @@ struct AutoFrameOverlayView: View {
 
             // 2. Thin Amber Suggestion Frame
             if let normCrop = suggestion.suggestedCropRect {
-                let rect = denormalize(normCrop, inside: viewportRect)
+                let rect = denormalize(normCrop, inside: previewRect)
                 ZStack {
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .strokeBorder(
                             MinimalFilmTheme.amber.opacity(suggestion.isAligned ? 0.92 : 0.80),
                             lineWidth: suggestion.isAligned ? 1.5 : 1.15
@@ -32,23 +33,23 @@ struct AutoFrameOverlayView: View {
                 }
                 .frame(width: rect.width, height: rect.height)
                 .position(x: rect.midX, y: rect.midY)
-                .animation(.spring(response: 0.30, dampingFraction: 0.88), value: rect)
+                .animation(MinimalFilmTheme.springGlass, value: rect)
             }
 
-            // 3. Subtle Horizon Level Indicator Line when horizon tilt needs correction
+            // 3. Subtle Horizon Level Guide when horizon tilt needs correction
             if suggestion.hint == .levelHorizon, let angleDeg = suggestion.horizonAngleDegrees {
                 Rectangle()
                     .fill(MinimalFilmTheme.amber.opacity(0.85))
-                    .frame(width: min(viewportRect.width * 0.42, 160), height: 1.25)
+                    .frame(width: min(previewRect.width * 0.42, 160), height: 1.25)
                     .rotationEffect(.degrees(angleDeg))
-                    .position(x: viewportRect.midX, y: viewportRect.midY)
+                    .position(x: previewRect.midX, y: previewRect.midY)
             }
 
-            // 4. Short Coaching Hint Pill (.ultraThinMaterial) near top of viewfinder gate
+            // 4. Floating Glass Coaching Hint Capsule cleanly below top bar
             VStack(spacing: 6) {
                 HStack(spacing: 7) {
                     Circle()
-                        .fill(suggestion.isAligned ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.65))
+                        .fill(suggestion.isAligned ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.70))
                         .frame(width: 6, height: 6)
 
                     Text(suggestion.hint.displayText)
@@ -61,9 +62,10 @@ struct AutoFrameOverlayView: View {
                             .foregroundColor(MinimalFilmTheme.textSecondary)
                     }
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 7)
-                .filmGlass(cornerRadius: 12, isActive: suggestion.isAligned)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .glassCapsule(isActive: suggestion.isAligned)
+                .animation(MinimalFilmTheme.springSubtle, value: suggestion.hint)
 
                 if showDebugDetections {
                     debugMetricsReadout
@@ -71,7 +73,7 @@ struct AutoFrameOverlayView: View {
 
                 Spacer()
             }
-            .padding(.top, viewportRect.minY + 14)
+            .padding(.top, hintTopInset)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .allowsHitTesting(false)
@@ -82,21 +84,18 @@ struct AutoFrameOverlayView: View {
     private var debugDetectionsLayer: some View {
         let snap = suggestion.rawSnapshot
         return ZStack {
-            // Saliency boxes (dashed warm white)
             ForEach(Array(snap.salientBoxes.enumerated()), id: \.offset) { idx, box in
-                let r = denormalize(box, inside: viewportRect)
+                let r = denormalize(box, inside: previewRect)
                 debugBox(rect: r, label: "SAL \(idx + 1)", color: MinimalFilmTheme.textPrimary.opacity(0.75), dash: [5, 4])
             }
 
-            // Human body boxes (muted stone dashed)
             ForEach(Array(snap.humanBoxes.enumerated()), id: \.offset) { idx, box in
-                let r = denormalize(box, inside: viewportRect)
+                let r = denormalize(box, inside: previewRect)
                 debugBox(rect: r, label: "HUMAN \(idx + 1)", color: MinimalFilmTheme.textSecondary, dash: [3, 3])
             }
 
-            // Face boxes (crisp warm white solid hairline)
             ForEach(Array(snap.faceBoxes.enumerated()), id: \.offset) { idx, box in
-                let r = denormalize(box, inside: viewportRect)
+                let r = denormalize(box, inside: previewRect)
                 debugBox(rect: r, label: "FACE \(idx + 1)", color: MinimalFilmTheme.textPrimary, dash: [])
             }
         }
@@ -134,9 +133,9 @@ struct AutoFrameOverlayView: View {
         return Text(text)
             .font(MinimalFilmTheme.mono(9, weight: .regular))
             .foregroundColor(MinimalFilmTheme.textSecondary)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .filmGlass(cornerRadius: 8)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .glassCapsule()
     }
 
     private func denormalize(_ norm: CGRect, inside container: CGRect) -> CGRect {
