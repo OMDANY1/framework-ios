@@ -48,6 +48,8 @@ struct FilmSlider: View {
                 let width = max(geo.size.width, 1)
                 let thumbX = normalizedValue * width
                 let zeroX = normalizedZero * width
+                let isAdjusted = isDragging || abs(value - defaultValue) > 0.001
+                let trackColor = isAdjusted ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.45)
 
                 ZStack(alignment: .leading) {
                     // Track rail
@@ -56,8 +58,6 @@ struct FilmSlider: View {
                         .frame(height: 2.5)
 
                     // Active fill (warm amber when dragging or adjusted from default, calm warm white at default)
-                    let isAdjusted = isDragging || abs(value - defaultValue) > 0.001
-                    let trackColor = isAdjusted ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.45)
                     if hasCenterZero {
                         let startX = min(zeroX, thumbX)
                         let fillW = max(abs(thumbX - zeroX), 2)

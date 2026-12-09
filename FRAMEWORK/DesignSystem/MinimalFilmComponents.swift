@@ -85,6 +85,7 @@ private struct ActionButtonSurfaceModifier: ViewModifier {
     let isPrimary: Bool
     let isActive: Bool
 
+    @ViewBuilder
     func body(content: Content) -> some View {
         if isActive {
             content

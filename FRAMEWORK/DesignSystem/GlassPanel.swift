@@ -51,17 +51,21 @@ struct GlassPanelContainer<Content: View>: View {
     }
 
     var body: some View {
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, *), !reduceTransparency {
-            GlassEffectContainer(spacing: spacing) {
+        if reduceTransparency {
+            content()
+        } else {
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                GlassEffectContainer(spacing: spacing) {
+                    content()
+                }
+            } else {
                 content()
             }
-        } else {
+            #else
             content()
+            #endif
         }
-        #else
-        content()
-        #endif
     }
 }
 
@@ -87,9 +91,12 @@ struct GlassPanel: ViewModifier {
         self.isInteractive = isInteractive
     }
 
-    func body(content: Content) -> some View {
-        let hairline = 1.0 / max(displayScale, 1.0)
+    private var hairline: CGFloat {
+        1.0 / max(displayScale, 1.0)
+    }
 
+    @ViewBuilder
+    func body(content: Content) -> some View {
         if reduceTransparency {
             solidSurface(content, hairline: hairline)
         } else {
@@ -132,31 +139,34 @@ struct GlassPanel: ViewModifier {
 
     #if compiler(>=6.2)
     @available(iOS 26.0, *)
-    @ViewBuilder
-    private func liquidGlassSurface(_ content: Content) -> some View {
+    private var resolvedLiquidGlass: Glass {
         let baseGlass: Glass = isActive
             ? Glass.regular.tint(MinimalFilmTheme.amber.opacity(0.22))
             : Glass.regular
-        let resolvedGlass: Glass = isInteractive ? baseGlass.interactive() : baseGlass
+        return baseGlass.interactive(isInteractive)
+    }
 
+    @available(iOS 26.0, *)
+    @ViewBuilder
+    private func liquidGlassSurface(_ content: Content) -> some View {
         switch shape {
         case .capsule:
             content
-                .glassEffect(resolvedGlass, in: Capsule())
+                .glassEffect(resolvedLiquidGlass, in: Capsule())
                 .overlay(
                     Capsule()
                         .strokeBorder(isActive ? MinimalFilmTheme.borderActive : Color.clear, lineWidth: isActive ? 1.0 : 0)
                 )
         case .circle:
             content
-                .glassEffect(resolvedGlass, in: Circle())
+                .glassEffect(resolvedLiquidGlass, in: Circle())
                 .overlay(
                     Circle()
                         .strokeBorder(isActive ? MinimalFilmTheme.borderActive : Color.clear, lineWidth: isActive ? 1.0 : 0)
                 )
         case .roundedRect(let radius):
             content
-                .glassEffect(resolvedGlass, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+                .glassEffect(resolvedLiquidGlass, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
                 .overlay(
                     RoundedRectangle(cornerRadius: radius, style: .continuous)
                         .strokeBorder(isActive ? MinimalFilmTheme.borderActive : Color.clear, lineWidth: isActive ? 1.0 : 0)
@@ -186,7 +196,7 @@ struct GlassPanel: ViewModifier {
             content
                 .background(
                     Capsule()
-                        .fill(.ultraThinMaterial)
+                        .fill(Material.ultraThinMaterial)
                         .environment(\.colorScheme, .dark)
                 )
                 .overlay(
@@ -202,7 +212,7 @@ struct GlassPanel: ViewModifier {
             content
                 .background(
                     Circle()
-                        .fill(.ultraThinMaterial)
+                        .fill(Material.ultraThinMaterial)
                         .environment(\.colorScheme, .dark)
                 )
                 .overlay(
@@ -218,7 +228,7 @@ struct GlassPanel: ViewModifier {
             content
                 .background(
                     RoundedRectangle(cornerRadius: radius, style: .continuous)
-                        .fill(.ultraThinMaterial)
+                        .fill(Material.ultraThinMaterial)
                         .environment(\.colorScheme, .dark)
                 )
                 .overlay(
