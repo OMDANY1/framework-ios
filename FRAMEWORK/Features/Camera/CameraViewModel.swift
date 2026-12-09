@@ -3,15 +3,21 @@ import CoreGraphics
 import SwiftUI
 import UIKit
 
-/// MVVM ViewModel for Camera screen: viewfinder aspect ratios, manual exposure & focus controls,
-/// RAW toggle, camera permission lifecycle, tap-to-focus, and shutter release.
+/// MVVM ViewModel for Camera screen: viewfinder aspect ratios, Auto Frame Vision coach,
+/// manual exposure & focus controls, RAW toggle, camera permission lifecycle, and shutter release.
 @MainActor
 final class CameraViewModel: ObservableObject {
     @Published var aspectRatio: AspectRatioOption = .threeFour
     @Published var settings: CameraSettings = .default
     @Published var showGrid: Bool = true
     @Published var showManualControls: Bool = false
-    @Published var isFrameAligned: Bool = true // Phase 2 Step B Vision coach will drive this dynamically
+    @Published var showSettings: Bool = false
+    @Published var showVisionDebugOverlay: Bool = false
+
+    @Published var isAutoFrameEnabled: Bool = false
+    @Published var suggestion: CompositionSuggestion = .idle
+    @Published var isFrameAligned: Bool = false
+
     @Published var isCapturing: Bool = false
     @Published var shutterCurtainOpacity: Double = 0
     @Published var focusPoint: CGPoint?
@@ -20,18 +26,28 @@ final class CameraViewModel: ObservableObject {
 
     let cameraService: CameraService
     let permissions: PermissionsManager
+    let visionService: AutoFrameVisionService
+
+    private var wasAligned: Bool = false
+    private var lastAlignedHapticTime: CFAbsoluteTime = 0
     private var cancellables = Set<AnyCancellable>()
 
     init(
         cameraService: CameraService = CameraService(),
-        permissions: PermissionsManager? = nil
+        permissions: PermissionsManager? = nil,
+        visionService: AutoFrameVisionService = AutoFrameVisionService()
     ) {
         self.cameraService = cameraService
         self.permissions = permissions ?? PermissionsManager()
+        self.visionService = visionService
         bindServices()
     }
 
     private func bindServices() {
+        cameraService.onVideoFrame = { [weak self] pixelBuffer, orientation in
+            self?.visionService.processFrame(pixelBuffer, orientation: orientation)
+        }
+
         cameraService.onLiveSettingsUpdate = { [weak self] sample in
             Task { @MainActor in
                 guard let self else { return }
@@ -45,6 +61,21 @@ final class CameraViewModel: ObservableObject {
                     self.settings.lensPosition = sample.lensPosition
                 }
                 self.settings.fStop = sample.fStop
+            }
+        }
+
+        visionService.onSuggestionUpdated = { [weak self] nextSuggestion in
+            guard let self else { return }
+            let nowAligned = self.isAutoFrameEnabled && nextSuggestion.isAligned
+            let now = CFAbsoluteTimeGetCurrent()
+            if nowAligned && !self.wasAligned && (now - self.lastAlignedHapticTime) >= 0.85 {
+                self.lastAlignedHapticTime = now
+                HapticsManager.shared.aligned()
+            }
+            self.wasAligned = nowAligned
+            withAnimation(MinimalFilmTheme.springSubtle) {
+                self.suggestion = nextSuggestion
+                self.isFrameAligned = nowAligned
             }
         }
 
@@ -92,7 +123,39 @@ final class CameraViewModel: ObservableObject {
     }
 
     func onDisappear() {
+        visionService.setEnabled(false)
         cameraService.stop()
+    }
+
+    // MARK: - Auto Frame Coach
+
+    func toggleAutoFrame() {
+        HapticsManager.shared.selection()
+        withAnimation(MinimalFilmTheme.springCalm) {
+            isAutoFrameEnabled.toggle()
+            if !isAutoFrameEnabled {
+                suggestion = .idle
+                isFrameAligned = false
+                wasAligned = false
+            }
+        }
+        visionService.setEnabled(isAutoFrameEnabled)
+        if isAutoFrameEnabled {
+            analyzeSimulatorSceneIfNeeded()
+        }
+    }
+
+    func updateViewportRatio(_ actualViewportRatio: CGFloat) {
+        visionService.setAspectRatio(aspectRatio, viewportRatioOverride: actualViewportRatio)
+    }
+
+    private func analyzeSimulatorSceneIfNeeded() {
+        guard isAutoFrameEnabled,
+              cameraService.isUsingSimulatorFeed,
+              let cgImage = UIImage(named: cameraService.simulatorSceneName)?.cgImage else {
+            return
+        }
+        visionService.analyzeStaticImage(cgImage, aspectRatio: aspectRatio)
     }
 
     // MARK: - Exposure & Focus Controls
@@ -103,6 +166,8 @@ final class CameraViewModel: ObservableObject {
         withAnimation(MinimalFilmTheme.springCalm) {
             aspectRatio = ratio
         }
+        visionService.setAspectRatio(ratio, viewportRatioOverride: nil)
+        analyzeSimulatorSceneIfNeeded()
     }
 
     func toggleRAW() {
@@ -176,6 +241,9 @@ final class CameraViewModel: ObservableObject {
     func flipOrCycleScene() {
         HapticsManager.shared.tap()
         cameraService.flipOrCycleScene()
+        if isAutoFrameEnabled {
+            analyzeSimulatorSceneIfNeeded()
+        }
     }
 
     func focus(normalized: CGPoint, viewLocation: CGPoint) {

@@ -4,9 +4,9 @@
 
 ---
 
-## Current Status: Phase 2 — Step A + macOS Cloud CI
+## Current Status: Phase 2 — Step B (Auto Frame) + macOS Cloud CI
 
-1. **Camera (`FRAMEWORK/Features/Camera/`)**: Full-screen viewfinder (`AVCaptureVideoPreviewLayer` + Simulator Demo Mode), measured viewfinder geometry (`CameraLayoutMetrics`) anchored right above the bottom info bar to close the dead vertical gap, aspect ratio switcher (`3:4`, `4:5`, `1:1`, `9:16`), amber-aligned shutter button, `.ultraThinMaterial` Manual Controls sheet (Flash, RAW toggle, **Manual Focus `lensPosition` Near–Far slider + AF/MF toggle**, ISO, Shutter Speed, Exposure Compensation EV), and graceful Camera/Photos permission fallback screen (`PermissionFallbackView`).
+1. **Camera (`FRAMEWORK/Features/Camera/`)**: Full-screen viewfinder (`AVCaptureVideoPreviewLayer` sized cleanly to the active aspect gate + Simulator Demo Mode), measured viewfinder geometry (`CameraLayoutMetrics`) anchored right above the bottom info bar, aspect ratio switcher (`3:4`, `4:5`, `1:1`, `9:16`), **Auto Frame Vision Coach** (`AutoFrameVisionService` throttled to 4 Hz on a background queue + pure `CompositionAnalyzer` evaluating saliency, faces, humans, headroom, and horizon leveling, drawing a thin amber suggestion frame + short hint pill + amber aligned shutter glow & light haptic), hidden **Vision Detection Overlay** debug toggle inside Settings (`CameraSettingsSheet`), `.ultraThinMaterial` Manual Controls sheet (Flash, RAW toggle, Manual Focus `lensPosition` + AF/MF, ISO, Shutter, EV), and graceful Camera/Photos permission fallback screen (`PermissionFallbackView`).
    - *Future work:* Live **Focus Peaking** overlay is deferred until a dedicated Metal `MTKView` live preview shader pipeline replaces `AVCaptureVideoPreviewLayer`.
 2. **Film Picker (`FRAMEWORK/Features/FilmPicker/`)**: Live Core Image + Metal preview on the captured photo with `Original` + 3 analog film looks (**Color Negative**, **Portrait 400**, **Mono**) and strength slider.
 3. **Camera Roll Save (`FRAMEWORK/Services/Export/CameraRollExporter.swift`)**: Full-resolution render saved to Photos via `PHPhotoLibrary`.
@@ -69,6 +69,12 @@ The iOS Simulator cannot exercise camera hardware, sensor RAW pipelines, optical
 - [ ] **Bayer RAW / Apple ProRAW (`.dng`) Capture:** Confirm `.dng` files write cleanly on supported iPhones, decode via `CIRAWFilter`, and fall back cleanly to HEIC on devices without ProRAW.
 - [ ] **Manual Exposure Controls:** Verify `setExposureModeCustom(duration:iso:)` and `setExposureTargetBias` smoothly adjust live preview brightness within the active camera format's `minISO...maxISO` and duration bounds.
 - [ ] **Manual Focus (`lensPosition`):** Verify smooth near-to-far focus pull with `setFocusModeLocked(lensPosition:)`, `AF/MF` toggle handoff, and tap-to-focus reset back to `AF` without focus hunting. (Focus peaking is deferred as future work.)
-- [ ] **Real-Time Vision Framing & Tracking Performance (Phase 2 Steps B–C):** Verify sustained frame rate, smooth overlay motion, low latency, and acceptable battery/thermal behavior during continuous `Auto Frame` analysis and `VNTrackObjectRequest` tracking.
+- [ ] **Auto Frame Vision Coach (iPhone 14 Live Camera):**
+  - [ ] Enable **AUTO FRAME** and verify the live camera preview remains smooth (60fps, zero stutter) while Vision analyzes at ~3–5 Hz in the background.
+  - [ ] Open **Settings (gear icon)** → toggle **Vision Detection Overlay** ON and confirm raw `SAL`, `FACE`, and `HUMAN` boxes align accurately over real subjects across `3:4`, `4:5`, `1:1`, and `9:16` (and check the debug Hz / ms readout).
+  - [ ] Tilt the iPhone beyond ~2.5° on a clear horizon line and confirm `"Level the horizon"` + angled amber guide appear, then disappear when leveled.
+  - [ ] Frame a person/face off-center, too close (clipped headroom), and too far away; confirm `"Move left"` / `"Move right"` / `"Tilt up"` / `"Zoom in X.Xx"` hints respond accurately and switch to `"Aligned"` with the gentle amber shutter glow and a single light haptic.
+  - [ ] Flip to the front camera (`LENS`) and verify Vision face/saliency boxes are not horizontally mirrored.
+- [ ] **My Frame Live Tracking Performance (Phase 2 Step C):** Verify sustained frame rate, smooth tracking, and loss recovery during `VNTrackObjectRequest` live tracking.
 - [ ] **Metal Shader Export, Unit Test & Memory Pressure:** Run `testFilmRenderEngineOutputsCroppedImageForAllPhase1Looks` on a physical iPhone (skipped on Simulator via `XCTSkip`) and verify full-resolution (12MP / 48MP) `AnalogFilmProcessor` Metal rendering saves cleanly to Camera Roll without memory spikes or orientation rotation bugs.
 - [ ] **Haptic Calibration:** Verify light shutter, alignment, and slider haptics feel restrained and responsive on physical Taptic Engine hardware.

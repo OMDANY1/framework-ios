@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Camera Screen: calm Minimal Film full-screen viewfinder with dynamically balanced framing
-/// (eliminating the empty gap above the bottom info bar), aspect ratio switcher (3:4, 4:5, 1:1, 9:16),
-/// manual focus & exposure drawer, and graceful permission fallback screen.
+/// Camera Screen: calm Minimal Film viewfinder with dynamically balanced framing,
+/// aspect ratio switcher (3:4, 4:5, 1:1, 9:16), Auto Frame Vision composition coach,
+/// manual focus & exposure drawer, hidden Settings Vision debug overlay, and permission fallback screen.
 struct CameraView: View {
     @ObservedObject var viewModel: CameraViewModel
     @Environment(\.scenePhase) private var scenePhase
@@ -45,6 +45,9 @@ struct CameraView: View {
         .sheet(isPresented: $viewModel.showManualControls) {
             ManualControlsSheet(viewModel: viewModel)
         }
+        .sheet(isPresented: $viewModel.showSettings) {
+            CameraSettingsSheet(viewModel: viewModel)
+        }
         .alert("Camera", isPresented: Binding(
             get: { viewModel.errorMessage != nil },
             set: { if !$0 { viewModel.errorMessage = nil } }
@@ -55,7 +58,7 @@ struct CameraView: View {
         }
     }
 
-    // MARK: - Main Camera Viewfinder + Measured Rebalanced Framing
+    // MARK: - Main Camera Viewfinder + 1:1 Sensor-Aligned Auto Frame Overlay
 
     private var cameraInterface: some View {
         GeometryReader { outerGeo in
@@ -73,20 +76,22 @@ struct CameraView: View {
                 topReserved: topReserved,
                 bottomReserved: bottomReserved
             )
+            let actualViewportRatio = frameRect.height > 0 ? (frameRect.width / frameRect.height) : viewModel.aspectRatio.ratio
 
             ZStack {
-                // 1. Live Full-Screen Viewfinder
-                CameraPreviewView(cameraService: viewModel.cameraService)
+                MinimalFilmTheme.background.ignoresSafeArea()
 
-                // 2. Rebalanced Aspect Matte + Minimal Hairline Grid + Tap-to-Focus
+                // 1 & 2. Unified full-screen coordinate space so CameraPreviewView, gate hairlines,
+                // Auto Frame overlay, and tap-to-focus share the exact same origin on real devices.
                 ZStack {
-                    ViewfinderMaskShape(hole: frameRect)
-                        .fill(MinimalFilmTheme.background.opacity(0.84), style: FillStyle(eoFill: true))
-                        .allowsHitTesting(false)
+                    CameraPreviewView(cameraService: viewModel.cameraService)
+                        .frame(width: max(frameRect.width, 1), height: max(frameRect.height, 1))
+                        .clipped()
+                        .position(x: frameRect.midX, y: frameRect.midY)
 
                     // Thin 1px viewfinder gate border
                     Rectangle()
-                        .strokeBorder(Color.white.opacity(0.16), lineWidth: 1)
+                        .strokeBorder(Color.white.opacity(0.14), lineWidth: 1)
                         .frame(width: frameRect.width, height: frameRect.height)
                         .position(x: frameRect.midX, y: frameRect.midY)
                         .allowsHitTesting(false)
@@ -98,15 +103,24 @@ struct CameraView: View {
                             .allowsHitTesting(false)
                     }
 
-                    // Quiet rangefinder alignment corner ticks
-                    ViewfinderCornersShape(armRatio: 0.08)
-                        .stroke(
-                            viewModel.isFrameAligned ? MinimalFilmTheme.amber.opacity(0.75) : MinimalFilmTheme.textPrimary.opacity(0.45),
-                            style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round)
+                    // Auto Frame Vision Suggestion + Optional Debug Detections
+                    if viewModel.isAutoFrameEnabled {
+                        AutoFrameOverlayView(
+                            viewportRect: frameRect,
+                            suggestion: viewModel.suggestion,
+                            showDebugDetections: viewModel.showVisionDebugOverlay
                         )
-                        .frame(width: max(frameRect.width - 28, 40), height: max(frameRect.height - 28, 40))
-                        .position(x: frameRect.midX, y: frameRect.midY)
-                        .allowsHitTesting(false)
+                    } else {
+                        // Subtle idle rangefinder corner ticks when Auto Frame is off
+                        ViewfinderCornersShape(armRatio: 0.07)
+                            .stroke(
+                                MinimalFilmTheme.textPrimary.opacity(0.32),
+                                style: StrokeStyle(lineWidth: 1.25, lineCap: .round, lineJoin: .round)
+                            )
+                            .frame(width: max(frameRect.width - 28, 40), height: max(frameRect.height - 28, 40))
+                            .position(x: frameRect.midX, y: frameRect.midY)
+                            .allowsHitTesting(false)
+                    }
 
                     // Tap-to-focus minimal hairline square
                     if let pt = viewModel.focusPoint {
@@ -161,6 +175,12 @@ struct CameraView: View {
                         .padding(.bottom, 14)
                 }
             }
+            .onAppear {
+                viewModel.updateViewportRatio(actualViewportRatio)
+            }
+            .onChange(of: actualViewportRatio) { newRatio in
+                viewModel.updateViewportRatio(newRatio)
+            }
             .onPreferenceChange(TopBarHeightKey.self) { h in
                 if h > 0 { topBarHeight = h }
             }
@@ -173,9 +193,9 @@ struct CameraView: View {
     // MARK: - Top Translucent Bar
 
     private var topBar: some View {
-        HStack(spacing: 10) {
-            FrameworkLogoView(size: 22, showWordmark: false)
-                .frame(width: 38, height: 38)
+        HStack(spacing: 8) {
+            FrameworkLogoView(size: 20, showWordmark: false)
+                .frame(width: 36, height: 36)
                 .filmGlass(cornerRadius: 12)
 
             HStack(spacing: 2) {
@@ -187,10 +207,10 @@ struct CameraView: View {
                         Text(option.label)
                             .font(MinimalFilmTheme.mono(11, weight: isSelected ? .semibold : .regular))
                             .foregroundColor(isSelected ? MinimalFilmTheme.amber : MinimalFilmTheme.textPrimary.opacity(0.75))
-                            .padding(.horizontal, 9)
-                            .padding(.vertical, 7)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 6)
                             .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                RoundedRectangle(cornerRadius: 9, style: .continuous)
                                     .fill(isSelected ? MinimalFilmTheme.amber.opacity(0.14) : Color.clear)
                             )
                     }
@@ -199,7 +219,7 @@ struct CameraView: View {
                 }
             }
             .padding(3)
-            .filmGlass(cornerRadius: 14)
+            .filmGlass(cornerRadius: 13)
 
             Spacer()
 
@@ -207,10 +227,10 @@ struct CameraView: View {
                 viewModel.toggleRAW()
             } label: {
                 Text("RAW")
-                    .font(MinimalFilmTheme.mono(11, weight: .semibold))
+                    .font(MinimalFilmTheme.mono(10.5, weight: .semibold))
                     .foregroundColor(viewModel.settings.isRAWEnabled ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
-                    .padding(.horizontal, 10)
-                    .frame(height: 38)
+                    .padding(.horizontal, 9)
+                    .frame(height: 36)
                     .filmGlass(cornerRadius: 12, isActive: viewModel.settings.isRAWEnabled)
             }
             .buttonStyle(.plain)
@@ -221,19 +241,56 @@ struct CameraView: View {
                 Image(systemName: viewModel.settings.flash.symbolName)
                     .font(.system(size: 13, weight: .medium))
                     .foregroundColor(viewModel.settings.flash == .off ? MinimalFilmTheme.textSecondary : MinimalFilmTheme.amber)
-                    .frame(width: 38, height: 38)
+                    .frame(width: 36, height: 36)
                     .filmGlass(cornerRadius: 12, isActive: viewModel.settings.flash != .off)
             }
             .buttonStyle(.plain)
+
+            // Settings button (contains hidden Vision Detection Debug toggle)
+            Button {
+                HapticsManager.shared.tap()
+                viewModel.showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(viewModel.showVisionDebugOverlay ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
+                    .frame(width: 36, height: 36)
+                    .filmGlass(cornerRadius: 12, isActive: viewModel.showVisionDebugOverlay)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("camera_settings_button")
         }
     }
 
-    // MARK: - Bottom Deck (SF Mono Telemetry Bar + Shutter + Manual Controls)
+    // MARK: - Bottom Deck (SF Mono Telemetry + Auto Frame Pill + Shutter)
 
     private var bottomDeck: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
-                HStack(spacing: 8) {
+                // Auto Frame Vision Coach Toggle Pill
+                Button {
+                    viewModel.toggleAutoFrame()
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "viewfinder")
+                            .font(.system(size: 11, weight: .semibold))
+                        Text("AUTO FRAME")
+                            .font(MinimalFilmTheme.mono(10, weight: .semibold))
+                    }
+                    .foregroundColor(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.background : MinimalFilmTheme.textPrimary)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(viewModel.isAutoFrameEnabled ? MinimalFilmTheme.amber : MinimalFilmTheme.surfaceSubtle)
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("camera_auto_frame_toggle")
+
+                Spacer(minLength: 4)
+
+                HStack(spacing: 6) {
                     Text(viewModel.settings.formattedISO)
                     Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
                     Text("\(viewModel.settings.formattedShutter)s")
@@ -243,31 +300,16 @@ struct CameraView: View {
                         Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
                         Text(viewModel.settings.formattedFocus)
                             .foregroundColor(MinimalFilmTheme.amber)
-                    } else if abs(viewModel.settings.exposureBias) >= 0.05 {
-                        Text("·").foregroundColor(MinimalFilmTheme.textSecondary)
-                        Text(viewModel.settings.formattedEV)
-                            .foregroundColor(MinimalFilmTheme.amber)
                     }
                 }
-                .font(MinimalFilmTheme.mono(11, weight: .medium))
+                .font(MinimalFilmTheme.mono(10.5, weight: .medium))
                 .foregroundColor(MinimalFilmTheme.textPrimary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.85)
-
-                Spacer()
-
-                Button {
-                    viewModel.toggleGrid()
-                } label: {
-                    Image(systemName: "grid")
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(viewModel.showGrid ? MinimalFilmTheme.amber : MinimalFilmTheme.textSecondary)
-                }
-                .buttonStyle(.plain)
+                .minimumScaleFactor(0.82)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
-            .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .filmGlass(cornerRadius: MinimalFilmTheme.cornerRadius, isActive: viewModel.isAutoFrameEnabled)
 
             HStack {
                 Button {
@@ -336,17 +378,6 @@ private struct BottomDeckHeightKey: PreferenceKey {
     static var defaultValue: CGFloat = 152
     static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
         value = max(value, nextValue())
-    }
-}
-
-private struct ViewfinderMaskShape: Shape {
-    let hole: CGRect
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.addRect(rect)
-        p.addRect(hole)
-        return p
     }
 }
 

@@ -6,6 +6,7 @@ struct CameraSessionPreview: UIViewRepresentable {
 
     func makeUIView(context: Context) -> VideoPreviewUIView {
         let view = VideoPreviewUIView()
+        view.clipsToBounds = true
         view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
         return view
@@ -47,6 +48,5 @@ struct CameraPreviewView: View {
                 CameraSessionPreview(session: cameraService.session)
             }
         }
-        .ignoresSafeArea()
     }
 }

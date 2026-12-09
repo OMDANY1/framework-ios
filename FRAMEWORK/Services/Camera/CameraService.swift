@@ -19,9 +19,11 @@ final class CameraService: NSObject, ObservableObject {
     @Published var simulatorSceneName: String = "analog_sunlit_courtyard"
 
     var onLiveSettingsUpdate: ((CameraSettings) -> Void)?
+    var onVideoFrame: ((CVPixelBuffer, CGImagePropertyOrientation) -> Void)?
 
     private let sessionQueue = DispatchQueue(label: "com.framework.camera.session", qos: .userInitiated)
     private let videoQueue = DispatchQueue(label: "com.framework.camera.video", qos: .userInteractive)
+    private var lastTelemetrySampleTime: CFAbsoluteTime = 0
 
     private var videoInput: AVCaptureDeviceInput?
     private let photoOutput = AVCapturePhotoOutput()
@@ -331,7 +333,15 @@ extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
         didOutput sampleBuffer: CMSampleBuffer,
         from connection: AVCaptureConnection
     ) {
-        guard let device = activeDevice else { return }
+        if let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) {
+            let orientation: CGImagePropertyOrientation = (cameraPosition == .front) ? .leftMirrored : .right
+            onVideoFrame?(pixelBuffer, orientation)
+        }
+
+        let now = CFAbsoluteTimeGetCurrent()
+        guard (now - lastTelemetrySampleTime) >= 0.20, let device = activeDevice else { return }
+        lastTelemetrySampleTime = now
+
         var sample = pendingSettings
         sample.iso = Double(device.iso)
         sample.shutterSpeedSeconds = CMTimeGetSeconds(device.exposureDuration)
