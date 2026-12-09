@@ -1,0 +1,100 @@
+name: Build Unsigned IPA (FRAMEWORK)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    name: Archive Unsigned iOS IPA
+    runs-on: macos-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select newest available Xcode
+        run: |
+          BEST_XCODE=$(python3 - <<'PY'
+          import glob, plistlib, os
+          def ver_tuple(v):
+              return tuple(int(p) for p in v.split('.') if p.isdigit())
+          candidates = []
+          for app in glob.glob('/Applications/Xcode*.app'):
+              plist = os.path.join(app, 'Contents', 'Info.plist')
+              if os.path.exists(plist):
+                  with open(plist, 'rb') as f:
+                      info = plistlib.load(f)
+                  ver = info.get('CFBundleShortVersionString', '0')
+                  candidates.append((ver_tuple(ver), ver, app))
+          candidates.sort()
+          assert candidates, "No Xcode installation found in /Applications"
+          print(candidates[-1][2])
+          PY
+          )
+          echo "Selecting newest Xcode: $BEST_XCODE"
+          sudo xcode-select -s "$BEST_XCODE"
+          xcodebuild -version
+
+      - name: Locate FRAMEWORK project directory
+        id: locate
+        run: |
+          if [ -f "project.yml" ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          elif [ -f "FRAMEWORK/project.yml" ]; then
+            echo "dir=FRAMEWORK" >> "$GITHUB_OUTPUT"
+          else
+            echo "ERROR: Could not find FRAMEWORK project.yml"
+            exit 1
+          fi
+
+      - name: Install XcodeGen and generate Xcode project
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+          xcodegen generate
+
+      - name: Archive unsigned iOS app (generic/platform=iOS)
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          set -o pipefail
+          rm -rf build/FRAMEWORK.xcarchive
+          xcodebuild archive \
+            -project FRAMEWORK.xcodeproj \
+            -scheme FRAMEWORK \
+            -destination "generic/platform=iOS" \
+            -archivePath build/FRAMEWORK.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee "$RUNNER_TEMP/xcodebuild-archive.log"
+
+      - name: Print last 50 lines of archive log on failure
+        if: failure()
+        run: |
+          if [ -f "$RUNNER_TEMP/xcodebuild-archive.log" ]; then
+            echo "===== LAST 50 LINES OF xcodebuild-archive.log ====="
+            tail -n 50 "$RUNNER_TEMP/xcodebuild-archive.log"
+          fi
+
+      - name: Package FRAMEWORK.ipa and print size
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          rm -rf Payload FRAMEWORK.ipa
+          mkdir -p Payload
+          cp -R build/FRAMEWORK.xcarchive/Products/Applications/FRAMEWORK.app Payload/
+          zip -r FRAMEWORK.ipa Payload
+          ls -lh FRAMEWORK.ipa
+          stat -f "FRAMEWORK.ipa exact size: %z bytes" FRAMEWORK.ipa
+
+      - name: Upload FRAMEWORK-unsigned-ipa artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FRAMEWORK-unsigned-ipa
+          path: ${{ steps.locate.outputs.dir }}/FRAMEWORK.ipa
+          if-no-files-found: error
