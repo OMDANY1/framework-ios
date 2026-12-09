@@ -36,16 +36,22 @@ jobs:
           )
           echo "Selecting newest Xcode: $BEST_XCODE"
           sudo xcode-select -s "$BEST_XCODE"
-          xcodebuild -version
-          swift --version
-          echo "iOS SDK version: $(xcrun --sdk iphoneos --show-sdk-version)"
-          swift - <<'SWIFT'
+          XCODE_VER=$(xcodebuild -version | tr '\n' ' ')
+          SWIFT_VER=$(swift --version | head -n 1)
+          IOS_SDK=$(xcrun --sdk iphoneos --show-sdk-version)
+          GLASS_PATH=$(swift - <<'SWIFT'
           #if compiler(>=6.2)
-          print("GlassPanel compile path: iOS 26+ Liquid Glass (#if compiler(>=6.2) ACTIVE) + iOS 16-25 runtime fallback")
+          print("iOS26_LiquidGlass_ACTIVE+iOS16_25_Fallback")
           #else
-          print("GlassPanel compile path: iOS 16-25 material fallback ONLY (#if compiler(>=6.2) skipped)")
+          print("iOS16_25_Fallback_ONLY")
           #endif
           SWIFT
+          )
+          echo "$XCODE_VER"
+          echo "$SWIFT_VER"
+          echo "iOS SDK version: $IOS_SDK"
+          echo "GlassPanel compile path: $GLASS_PATH"
+          echo "::notice title=Toolchain & Glass Path::Xcode=$XCODE_VER | $SWIFT_VER | iOS_SDK=$IOS_SDK | GlassPath=$GLASS_PATH"
 
       - name: Locate FRAMEWORK project directory
         id: locate
@@ -87,6 +93,10 @@ jobs:
         if: failure()
         run: |
           if [ -f "$RUNNER_TEMP/xcodebuild-archive.log" ]; then
+            echo "===== COMPILER ERRORS ====="
+            grep -E "error:|fatal error:" "$RUNNER_TEMP/xcodebuild-archive.log" | head -n 10 | while IFS= read -r line; do
+              echo "::error title=xcodebuild error::$line"
+            done
             echo "===== LAST 50 LINES OF xcodebuild-archive.log ====="
             tail -n 50 "$RUNNER_TEMP/xcodebuild-archive.log"
           fi
